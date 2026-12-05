@@ -1294,7 +1294,6 @@ async function cngEnsureGuest(){
         cngCustomerUid=r.user.uid;return r.user;
       }catch(e){
         const code=e&&e.code;
-        try{window.__cngLastAuthError=code||'no-code';}catch(_){}
         if(code==='auth/user-not-found'){
           try{const r=await auth.createUserWithEmailAndPassword(email,pass);cngCustomerUid=r.user.uid;return r.user;}
           catch(ce){if(ce&&ce.code==='auth/email-already-in-use'){continue;}throw ce;}
@@ -2019,11 +2018,11 @@ const db={ref:cngCustomerRef};
             // still fails the order waits in the local outbox and is retried
             // later — it is never silently lost.
             let saved=false;
-            try{await cngCustomerRawDb.ref('/customerOrders/'+cngCustomerOrderKey(orderData)).set(orderData);saved=true;}catch(e){saved=false;try{window.__cngLastSaveError=(e&&(e.code||e.message))||'unknown';}catch(_){}}
+            try{await cngCustomerRawDb.ref('/customerOrders/'+cngCustomerOrderKey(orderData)).set(orderData);saved=true;}catch(e){saved=false;}
             if(!saved){
               try{await window.cngEnsureGuestReady();}catch(_){}
               orderData.ownerUid=cngCustomerUid||cngGetCustomerDeviceId();
-              try{await cngCustomerRawDb.ref('/customerOrders/'+cngCustomerOrderKey(orderData)).set(orderData);saved=true;}catch(e2){saved=false;try{window.__cngLastSaveError=(e2&&(e2.code||e2.message))||'unknown';}catch(_){}}
+              try{await cngCustomerRawDb.ref('/customerOrders/'+cngCustomerOrderKey(orderData)).set(orderData);saved=true;}catch(e2){saved=false;}
             }
             if(!saved){try{cngQueueOrderOutbox(orderData);}catch(_){}}
             window.cngLastOrderSaved=saved;
@@ -2033,7 +2032,7 @@ const db={ref:cngCustomerRef};
             document.querySelector('.bottom-nav .nav-item[data-tab="home"]').click();
             // FIX BATCH 13.A — honest popup: never claim "Order Received!" when
             // the shop record does not have the order yet. FIX 13.H — live-location hint.
-            try{const _st=document.getElementById('succTitle'),_sm=document.getElementById('succMsg'),_lh=document.getElementById('cngLiveLocHint'),_d=dict[isArabic?'ar':'en'];if(saved){if(_st)_st.innerText=_d.succTit;if(_sm)_sm.innerText=_d.succMsg;}else{if(_st)_st.innerText=_d.succTitUnsaved;if(_sm)_sm.innerText=_d.succMsgUnsaved+' [diag: auth='+(window.__cngLastAuthError||'?')+' save='+(window.__cngLastSaveError||'?')+']';}if(_lh)_lh.innerText=_d.liveLocHint||'';}catch(e){}
+            try{const _st=document.getElementById('succTitle'),_sm=document.getElementById('succMsg'),_lh=document.getElementById('cngLiveLocHint'),_d=dict[isArabic?'ar':'en'];if(saved){if(_st)_st.innerText=_d.succTit;if(_sm)_sm.innerText=_d.succMsg;}else{if(_st)_st.innerText=_d.succTitUnsaved;if(_sm)_sm.innerText=_d.succMsgUnsaved;}if(_lh)_lh.innerText=_d.liveLocHint||'';}catch(e){}
             startEtaTimer(adminWaitTimeMin, orderData.fulfillment, tNow); window.openModal('orderSuccessModal'); addNotification(isArabic ? "تم استلام الطلب!" : "Order placed successfully!");
             if(typeof window.cngOpenWhatsAppOrder==='function') window.cngOpenWhatsAppOrder(orderData);
             if(!saved) showToast(isArabic?'تم إرسال طلبك عبر واتساب. تعذّر حفظ نسخة في سجل المتجر الآن، وستُحفظ فور عودة الاتصال.':'Your order was sent via WhatsApp. It could not be saved to the shop record yet — it will be saved as soon as the connection returns.');
