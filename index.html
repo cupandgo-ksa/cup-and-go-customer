@@ -1048,7 +1048,12 @@ html.lang-ar .bottom-nav .nav-item span:last-child{direction:rtl!important;unico
     <!-- TAB 1: HOME -->
     <div id="tab-home" class="tab-content active notranslate" translate="no">
 
-
+        <!-- HOME RECOMMENDATIONS — "Items for you": TOP of Home only (most-ordered first).
+             Lives INSIDE #tab-home so it never shows on Cart / Profile. -->
+        <section id="cngHomeRecs" class="cng-home-recs" hidden>
+            <div class="cng-home-recs-head"><h3 id="cngHomeRecsTitle">Items for you</h3></div>
+            <div class="cng-home-recs-row" id="cngHomeRecsRow"></div>
+        </section>
 
         <!-- AUTO SLIDER BANNER -->
         <div class="slider-container" id="sliderContainer">
@@ -1059,17 +1064,10 @@ html.lang-ar .bottom-nav .nav-item span:last-child{direction:rtl!important;unico
         <!-- MENU (directly on Home, category by category — no Explore Menu step) -->
         <div class="cat-slider" id="catSlider"></div>
         <div class="menu-grid" id="menuGrid">
-            <p style="grid-column: span 2; text-align: center; color: var(--muted); font-size:12px;">جاري تحميل المنيو...</p>
         </div>
 
 
     </div>
-
-        <!-- HOME RECOMMENDATIONS — "Items for you": horizontal swipe row -->
-        <section id="cngHomeRecs" class="cng-home-recs" hidden>
-            <div class="cng-home-recs-head"><h3 id="cngHomeRecsTitle">Items for you</h3></div>
-            <div class="cng-home-recs-row" id="cngHomeRecsRow"></div>
-        </section>
 
     <!-- TAB 2: MENU (kept empty for compatibility; the menu lives on Home now) -->
     <div id="tab-menu" class="tab-content notranslate" translate="no">
@@ -1903,7 +1901,7 @@ const db={ref:cngCustomerRef};
 
         function renderMenu() {
             let grid = document.getElementById('menuGrid');
-            if(!menuProducts.length&&!window.cngProductsLoaded){grid.innerHTML = `<p style="color:var(--muted);grid-column:span 2;text-align:center;">${isArabic?'جاري تحميل المنيو...':'Loading menu…'}</p>`;return;}
+            if(!menuProducts.length&&!window.cngProductsLoaded){grid.innerHTML='';return;}
             grid.innerHTML = '';
             if(activeCategory === 'All Items') {
                 let catsToRender = getCustomerMenuCategories(); let hasAnyItems = false;
@@ -3910,10 +3908,10 @@ window.cngPickFlavour=function(key,btn){
     injectUI();updateFeatureLanguage();
     const grid=document.getElementById('menuGrid');if(!grid)return;grid.innerHTML='';
     const q=String(document.getElementById('cngMenuSearch')?.value||'').trim().toLowerCase();
-    if(!menuProducts.length&&!window.cngProductsLoaded){grid.innerHTML=`<p style="color:#8b93a1;grid-column:1/-1;text-align:center;padding:28px 8px;">${isArabic?'جاري تحميل المنيو...':'Loading menu…'}</p>`;return;}
+    if(!menuProducts.length&&!window.cngProductsLoaded){grid.innerHTML='';return;}
     let items=menuProducts.filter(p=>p&&matchesSearch(p,q)&&passesFilter(p));
     if(activeCategory!=='All Items')items=items.filter(p=>customerProductCategory(p)===activeCategory);
-    if(!items.length){if(!window.cngProductsLoaded){grid.innerHTML=`<p style="color:#8b93a1;grid-column:1/-1;text-align:center;padding:28px 8px;">${isArabic?'جاري تحميل المنيو...':'Loading menu…'}</p>`;return;}grid.innerHTML=`<p style="color:#8b93a1;grid-column:1/-1;text-align:center;padding:28px 8px;">${isArabic?'لا توجد أصناف مطابقة':'No matching items found.'}</p>`;return;}
+    if(!items.length){if(!window.cngProductsLoaded){grid.innerHTML='';return;}grid.innerHTML=`<p style="color:#8b93a1;grid-column:1/-1;text-align:center;padding:28px 8px;">${isArabic?'لا توجد أصناف مطابقة':'No matching items found.'}</p>`;return;}
     if(activeCategory==='All Items'&&menuFilter==='all'&&!q){
       const cats=getCustomerMenuCategories(items);
       cats.forEach(cat=>{const list=items.filter(p=>customerProductCategory(p)===cat);if(!list.length)return;grid.insertAdjacentHTML('beforeend',`<div class="cat-heading">${esc(getCatTranslation(cat))}</div>`);productCards(list,grid);});
@@ -5105,6 +5103,17 @@ html[dir="rtl"] .header .header-actions .live-clock{right:auto!important;left:24
 .cng-home-rec-add{width:100%;margin-top:8px;border:0;border-radius:10px;padding:8px;background:linear-gradient(135deg,var(--p-orange),var(--p-orange2));color:#fff;font-weight:900;font-size:12px;font-family:inherit;}
 .cart-remove{background:transparent!important;border:0!important;color:#b03a4b!important;padding:6px!important;line-height:0!important;min-width:0!important;}
 .cart-remove svg{display:block;}
+
+/* FIX 16 — (a) recs row moved to the very top of Home: cards match the menu-grid
+   cards (same width, same 4:3 photo) so the row looks like the site.
+   (b) house/door photo section: heading INSIDE the box, same 13px style as the
+   other checkout sections ("How would you like your order?", "Payment Method"). */
+.cng-home-recs{margin:12px 0 2px;}
+.cng-home-rec{flex:0 0 170px;}
+.cng-home-rec img{height:auto;aspect-ratio:4/3;}
+.cng-home-rec-noimg{height:auto;aspect-ratio:4/3;}
+.co-house-photo{padding:16px!important;}
+#cngHousePhotoTitle{font-size:13px!important;margin:0 0 12px!important;color:#342c30!important;font-weight:800!important;}
 </style>
 
 <script>
