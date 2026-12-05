@@ -1695,7 +1695,7 @@ const db={ref:cngCustomerRef};
         function addNotification(msg) { myNotifications.unshift({ text: msg, time: new Date().toLocaleTimeString(), read: false }); if(myNotifications.length > 10) myNotifications.pop(); localStorage.setItem('cng_notifs', JSON.stringify(myNotifications)); updateNotifBadge(); cngRingBell(); }
         /* FIX BATCH 18B — the bell keeps shaking WHILE unread messages remain (his call): the 1200ms stop is gone; updateNotifBadge() drops the class the moment the count hits 0. */
         function cngRingBell(){ var b=document.getElementById('cngNotifBtn'); if(!b) return; b.classList.remove('cng-bell-ring'); void b.offsetWidth; b.classList.add('cng-bell-ring'); }
-        function updateNotifBadge() { let unread = myNotifications.filter(n => !n.read).length; let badge = document.getElementById('notifBadge'); if(unread > 0) { badge.style.display = 'block'; badge.innerText = unread; } else badge.style.display = 'none'; var _bb=document.getElementById('cngNotifBtn'); if(_bb){ if(unread>0)_bb.classList.add('cng-bell-ring'); else _bb.classList.remove('cng-bell-ring'); } }
+        function updateNotifBadge() { let unread = myNotifications.filter(n => !n.read).length; let badge = document.getElementById('notifBadge'); if(unread > 0) { badge.style.display = 'block'; badge.innerText = unread; } else badge.style.display = 'none'; var _pu=(typeof window.__cngLastUnread==='number')?window.__cngLastUnread:-1;if(_pu>=0&&unread>_pu){var _nb=document.getElementById('notifBadge');if(_nb){_nb.classList.remove('cng-badge-pop');void _nb.offsetWidth;_nb.classList.add('cng-badge-pop');setTimeout(function(){_nb.classList.remove('cng-badge-pop');},550);}}window.__cngLastUnread=unread;var _bb=document.getElementById('cngNotifBtn'); if(_bb){ if(unread>0)_bb.classList.add('cng-bell-ring'); else _bb.classList.remove('cng-bell-ring'); } }
         function renderNotifs() { let area = document.getElementById('notifArea'); if(myNotifications.length === 0) { area.innerHTML = `<p style="color:var(--muted);text-align:center;">${isArabic?'لا توجد إشعارات حالياً':'No notifications yet'}</p>`; return; } area.innerHTML = ''; myNotifications.forEach(n => { area.innerHTML += `<div style="padding:12px; border-bottom:1px dashed var(--glass-border-light);"><div style="display:flex;justify-content:space-between;"><span>${n.text}</span></div><span style="font-size:10px;color:var(--muted); margin-top:5px; display:block;">${n.time}</span></div>`; n.read = true; }); localStorage.setItem('cng_notifs', JSON.stringify(myNotifications)); updateNotifBadge(); }
 
         // FIREBASE
@@ -1979,7 +1979,7 @@ if(!menuProducts.length&&!window.cngProductsLoaded){grid.innerHTML=Array.from({l
         window.changeSheetQty = function(change) { sheetQtyVal += change; if(sheetQtyVal < 1) sheetQtyVal = 1; document.getElementById('sheetQty').innerText = sheetQtyVal; document.getElementById('sheetTotalPrice').innerText = (currentItem.price * sheetQtyVal).toFixed(2); }
         window.toggleTag = function(btn) { btn.classList.toggle('selected'); }
         window.confirmAddToCart = function() { let tags = Array.from(document.querySelectorAll('.tag-btn.selected')).map(b => b.innerText).join(', '); let note = document.getElementById('sheetSpecialNote').value.trim(); let customText = [tags, note].filter(Boolean).join(' | '); let existing = cart.find(c => c.id === currentItem.id && c.note === customText); if(existing) existing.qty += sheetQtyVal; else cart.push({ ...currentItem, qty: sheetQtyVal, note: customText }); updateCartBadge(); closeItemSheet(); showToast(isArabic ? "تمت الإضافة" : "Added"); }
-        function updateCartBadge() { let b = document.getElementById('cartNavBadge'); let totalQty = cart.reduce((s, c) => s + c.qty, 0); if(totalQty > 0) { b.style.display = 'block'; b.innerText = totalQty; } else b.style.display = 'none'; /* FIX BATCH 18B — cart button shakes when something is ADDED (count went up, not on the cart tab): the customer notices and taps in to check the order. */ try{ var _prev=(typeof window.__cngLastCartCount==='number')?window.__cngLastCartCount:-1; if(_prev>=0&&totalQty>_prev&&!document.getElementById('tab-cart').classList.contains('active')){ var _cb=document.querySelector('.bottom-nav .nav-item[data-tab="cart"]'); if(_cb){ _cb.classList.remove('cng-cart-shake'); void _cb.offsetWidth; _cb.classList.add('cng-cart-shake'); setTimeout(function(){ _cb.classList.remove('cng-cart-shake'); },1000); } } window.__cngLastCartCount=totalQty; }catch(e){} if(document.getElementById('tab-cart').classList.contains('active')) renderCartTab(); }
+        function updateCartBadge() { let b = document.getElementById('cartNavBadge'); let totalQty = cart.reduce((s, c) => s + c.qty, 0); if(totalQty > 0) { b.style.display = 'block'; b.innerText = totalQty; } else b.style.display = 'none'; /* FIX BATCH 18B — cart button shakes when something is ADDED (count went up, not on the cart tab): the customer notices and taps in to check the order. */ try{ var _prev=(typeof window.__cngLastCartCount==='number')?window.__cngLastCartCount:-1; if(_prev>=0&&totalQty>_prev&&!document.getElementById('tab-cart').classList.contains('active')){ var _cb=document.querySelector('.bottom-nav .nav-item[data-tab="cart"]'); if(_cb){ _cb.classList.remove('cng-cart-shake'); void _cb.offsetWidth; _cb.classList.add('cng-cart-shake'); setTimeout(function(){ _cb.classList.remove('cng-cart-shake'); },2100); } } if(_prev>=0&&totalQty>_prev){var _bd=document.getElementById('cartNavBadge');if(_bd){_bd.classList.remove('cng-badge-pop');void _bd.offsetWidth;_bd.classList.add('cng-badge-pop');setTimeout(function(){_bd.classList.remove('cng-badge-pop');},550);}}window.__cngLastCartCount=totalQty; }catch(e){} if(document.getElementById('tab-cart').classList.contains('active')) renderCartTab(); }
 
         // CART & CHECKOUT
         function cngCartItemName(c){
@@ -4929,8 +4929,8 @@ html,body{background-color:#fff!important;background-image:repeating-linear-grad
 #cngNotifBtn svg{width:20px!important;height:20px!important}
 #langBtn{width:auto!important;min-width:44px!important;max-width:none!important;padding:0 8px!important;font-size:13px!important;font-weight:800!important;flex:0 0 auto!important}
 /* Bell ring animation when a new notification arrives. */
-@keyframes cngBellRing{0%,100%{transform:rotate(0deg)}12%{transform:rotate(16deg)}24%{transform:rotate(-13deg)}36%{transform:rotate(10deg)}48%{transform:rotate(-7deg)}60%{transform:rotate(5deg)}72%{transform:rotate(-2deg)}84%{transform:rotate(0deg)}}
-#cngNotifBtn.cng-bell-ring{animation:cngBellRing 2.4s ease infinite}
+@keyframes cngBellRing{0%,100%{transform:rotate(0deg)}12%{transform:rotate(20deg)}24%{transform:rotate(-17deg)}36%{transform:rotate(14deg)}48%{transform:rotate(-10deg)}60%{transform:rotate(7deg)}72%{transform:rotate(-4deg)}84%{transform:rotate(2deg)}}
+#cngNotifBtn.cng-bell-ring{animation:cngBellRing 1.8s ease infinite}
 /* 3. BOTTOM NAV — solid dark maroon bar, clearly visible on white; light labels; gold active; big round orange centre Home. */
 .bottom-nav{display:flex!important;align-items:center!important;justify-content:space-between!important;height:80px!important;padding:8px 16px calc(8px + env(safe-area-inset-bottom))!important;background:rgba(42,15,22,.78)!important;-webkit-backdrop-filter:blur(22px) saturate(1.2)!important;backdrop-filter:blur(22px) saturate(1.2)!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:24px!important;box-shadow:0 12px 30px rgba(42,15,22,.35)!important}
 .bottom-nav .nav-item{flex:1 1 0!important;width:auto!important;min-width:0!important;position:relative!important;color:#e9dcc8!important}
@@ -5718,8 +5718,8 @@ html[dir="rtl"] .header .header-actions .live-clock{right:auto!important;left:24
 .bottom-nav .nav-item:nth-child(1).active i{box-shadow:0 0 0 5px rgba(120,51,68,.06),0 10px 25px rgba(120,51,68,.25)!important;}
 .bottom-nav .nav-item:nth-child(3).active i{box-shadow:0 0 0 5px rgba(120,51,68,.06),0 10px 25px rgba(120,51,68,.25)!important;}
 /* Cart shake on add */
-@keyframes cngCartShake{0%,100%{transform:translateX(0) rotate(0deg)}20%{transform:translateX(-4px) rotate(-6deg)}40%{transform:translateX(4px) rotate(5deg)}60%{transform:translateX(-3px) rotate(-3deg)}80%{transform:translateX(2px) rotate(2deg)}}
-.bottom-nav .nav-item[data-tab="cart"].cng-cart-shake{animation:cngCartShake .8s ease}
+@keyframes cngCartShake{0%,100%{transform:translateX(0) rotate(0deg) scale(1)}15%{transform:translateX(-7px) rotate(-10deg) scale(1.12)}30%{transform:translateX(7px) rotate(9deg) scale(1.12)}45%{transform:translateX(-6px) rotate(-8deg) scale(1.08)}60%{transform:translateX(6px) rotate(7deg) scale(1.08)}75%{transform:translateX(-3px) rotate(-4deg) scale(1.04)}90%{transform:translateX(2px) rotate(2deg) scale(1.02)}}
+.bottom-nav .nav-item[data-tab="cart"].cng-cart-shake{animation:cngCartShake 1s ease 2}
 
 
 /* ===== FIX BATCH 18D — intro name is TEXT now, not the building picture ===== */
@@ -5729,6 +5729,10 @@ html[dir="rtl"] .header .header-actions .live-clock{right:auto!important;left:24
 .menu-intro-name.cng-name-en .cng-intro-name-ar{display:none;}
 .menu-intro-name.cng-name-en .cng-intro-name-en{display:inline;}
 .menu-intro-name::after{content:'';display:block;width:64px;height:2px;background:linear-gradient(90deg,transparent,#e5c158,transparent);margin:16px auto 0;}
+
+/* ===== FIX BATCH 18E — badge pop: the number pops small -> big on add / on new message ===== */
+@keyframes cngBadgePop{0%{transform:scale(.4)}55%{transform:scale(1.5)}100%{transform:scale(1)}}
+#cartNavBadge.cng-badge-pop,#notifBadge.cng-badge-pop{animation:cngBadgePop .5s cubic-bezier(.22,1,.36,1)}
 </style>
 <script>/* FIX BATCH 18B — cart-shake baseline: the count the badge shows on load, so the first real add shakes. */window.__cngLastCartCount=0;try{var _sv=localStorage.getItem('cng_pending_cart_v1');if(_sv){var _d=JSON.parse(_sv);if(Array.isArray(_d))window.__cngLastCartCount=_d.reduce(function(n,i){return n+(Number(i.qty)||0);},0);}}catch(e){}</script>
 </body>
