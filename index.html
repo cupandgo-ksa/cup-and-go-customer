@@ -1195,6 +1195,7 @@ html.lang-ar .bottom-nav .nav-item span:last-child{direction:rtl!important;unico
                 <b id="profileAboutTitle">About Cup And Go</b>
                 <p class="about-desc" id="aboutDesc">Welcome to Cup And Go, where passion meets coffee. We serve the finest blends and freshly baked desserts tailored just for you.</p>
                 <div class="cng-hours-line" id="cngAboutHours"></div>
+                <div class="cng-hours-line" id="cngAboutFridayHours" style="margin-top:4px"></div>
             </div>
             <!-- FIX BATCH 7.8 — social links directly below About: same links as the
                  website (/website/config), website's own SVG icons, theme-matched
@@ -1288,6 +1289,15 @@ html.lang-ar .bottom-nav .nav-item span:last-child{direction:rtl!important;unico
             <button class="close-sheet-btn" style="top:15px; right:15px;" onclick="closeModal('orderHistoryModal')">✕</button>
             <h3 style="color:var(--orange); text-align:center; margin:0 0 15px 0; font-size:18px;" id="lblOrderHistory">Order History</h3>
             <div id="orderHistoryArea" style="max-height: 60vh; overflow-y: auto; font-size:13px; color:#394150;"></div>
+        </div>
+    </div>
+
+    <!-- FIX BATCH 19D — QR receipt view: the QR on the admin's printed receipt
+         opens the app with #receipt-<orderId>; this modal shows that order. -->
+    <div class="modal notranslate" id="cngReceiptModal" translate="no" onclick="closeModalOverlay(event, 'cngReceiptModal')">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <button class="close-sheet-btn" style="top:15px; right:15px;" onclick="closeModal('cngReceiptModal')">✕</button>
+            <div id="cngReceiptContent" style="max-height: 70vh; overflow-y: auto; font-size:13px; color:#394150;"></div>
         </div>
     </div>
 
@@ -1662,6 +1672,15 @@ const db={ref:cngCustomerRef};
         function checkWelcomePromo() {
             if(window.__cngWelcomeShown) return;
             window.__cngWelcomeShown = true;
+            try{
+              /* FIX BATCH 19D — QR receipt deep-link (#receipt-<id>): show the
+                 receipt instead of the welcome/closed popup; if the order is
+                 not found, fall back to the normal welcome modal. */
+              if(typeof window.cngReceiptHashPresent==='function'&&typeof window.cngHandleReceiptHash==='function'&&window.cngReceiptHashPresent()){
+                window.cngHandleReceiptHash().then(function(ok){if(!ok){try{window.openModal('welcomePromoModal');}catch(e){}}}).catch(function(){try{window.openModal('welcomePromoModal');}catch(e){}});
+                return;
+              }
+            }catch(e){}
             try{
               if(typeof window.cngIsShopOpen==='function'&&!window.cngIsShopOpen(new Date())){
                 if(typeof window.cngShowClosedPopup==='function'){window.cngShowClosedPopup();return;}
@@ -4278,7 +4297,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
     attaches it automatically. */
  const cngSavedLocKey='cng_saved_location';
  function cngReadSavedLocation(){try{const v=JSON.parse(localStorage.getItem(cngSavedLocKey)||'null');if(v&&typeof v.lat==='number'&&typeof v.lng==='number')return v;}catch(e){}return null;}
- function cngSaveLocation(lat,lng,addressText,photoUrl){try{const rec={lat:lat,lng:lng,mapsUrl:mapURL({lat:lat,lng:lng}),address:String(addressText||''),savedAt:Date.now()};if(photoUrl)rec.photoUrl=photoUrl;else{const prev=cngReadSavedLocation();if(prev&&prev.photoUrl)rec.photoUrl=prev.photoUrl;}localStorage.setItem(cngSavedLocKey,JSON.stringify(rec));try{if(typeof window.cngRenderSavedLocation==='function')window.cngRenderSavedLocation();}catch(e){}return rec;}catch(e){return null;}}
+ function cngSaveLocation(lat,lng,addressText,photoUrl){try{const rec={lat:lat,lng:lng,mapsUrl:mapURL({lat:lat,lng:lng}),address:String(addressText||''),savedAt:Date.now()};if(photoUrl)rec.photoUrl=photoUrl;else{const prev=cngReadSavedLocation();/* FIX BATCH 19D — the old photo belongs to the OLD place: keep it only when the saved coordinates are (nearly) the same (~55 m); a moved pin drops the stale photo so the driver is never sent to the wrong door. */if(prev&&prev.photoUrl&&Math.abs(Number(prev.lat)-lat)<0.0005&&Math.abs(Number(prev.lng)-lng)<0.0005)rec.photoUrl=prev.photoUrl;}localStorage.setItem(cngSavedLocKey,JSON.stringify(rec));try{if(typeof window.cngRenderSavedLocation==='function')window.cngRenderSavedLocation();}catch(e){}return rec;}catch(e){return null;}}
  window.cngReadSavedLocation=cngReadSavedLocation;
  window.cngSaveDeliveryLocation=function(lat,lng,addressText){return cngSaveLocation(lat,lng,addressText,window.cngHousePhotoUrl||null);};
  window.cngClearDeliverySelection=function(){selected=null;try{locationView();}catch(e){}};
@@ -4502,18 +4521,33 @@ async function cngShortenUrl(u){
    shop can change them without code. FIX 13.G — saved-location profile card. */
 (function(){
   window.cngShopHours=window.cngShopHours||{open:'05:30',close:'03:30'};
+  /* FIX BATCH 19D — Friday prayer break (a FIXED rule, not an admin setting):
+     every Friday the shop closes 10:00 AM and reopens 1:00 PM, then stays
+     open until the normal 3:30 AM close. All other days: 5:30 AM–3:30 AM. */
+  var CNG_FRIDAY_BREAK_FROM=600, CNG_FRIDAY_BREAK_TO=780; /* 10:00 / 13:00 */
+  window.cngIsFridayBreak=function(now){var d=now||new Date();if(d.getDay()!==5)return false;var mins=d.getHours()*60+d.getMinutes();return mins>=CNG_FRIDAY_BREAK_FROM&&mins<CNG_FRIDAY_BREAK_TO;};
+  /* Next opening time as 'HH:MM': 1:00 PM during the Friday break, otherwise
+     the normal opening time from /publicSettings. */
+  window.cngNextOpenAt=function(now){if(window.cngIsFridayBreak(now))return '13:00';return window.cngShopHours.open;};
   function cngHoursToMin(s){const m=String(s||'').match(/^(\d{1,2}):(\d{2})$/);if(!m)return null;return (parseInt(m[1],10)%24)*60+parseInt(m[2],10);}
-  window.cngIsShopOpen=function(now){const d=now||new Date();const o=cngHoursToMin(window.cngShopHours.open),c=cngHoursToMin(window.cngShopHours.close);if(o==null||c==null)return true;const mins=d.getHours()*60+d.getMinutes();if(o===c)return true;if(o<c)return mins>=o&&mins<c;return mins>=o||mins<c;};
+  window.cngIsShopOpen=function(now){const d=now||new Date();const o=cngHoursToMin(window.cngShopHours.open),c=cngHoursToMin(window.cngShopHours.close);if(o==null||c==null)return true;const mins=d.getHours()*60+d.getMinutes();let open;if(o===c)open=true;else if(o<c)open=mins>=o&&mins<c;else open=mins>=o||mins<c;if(open&&window.cngIsFridayBreak(d))open=false;return open;};
   function cngFmtHour(hhmm){const m=String(hhmm||'').match(/^(\d{1,2}):(\d{2})$/);if(!m)return String(hhmm||'');let hh=parseInt(m[1],10);const mm=m[2];const ap=hh>=12?'PM':'AM';hh=hh%12;if(hh===0)hh=12;if(!isArabic)return hh+':'+mm+' '+ap;const ar=n=>String(n).replace(/\d/g,x=>'٠١٢٣٤٥٦٧٨٩'[x]);return ar(hh)+':'+ar(mm)+' '+(ap==='AM'?'ص':'م');}
   window.cngRenderShopHours=function(){
     const open=window.cngIsShopOpen(new Date());
+    const friBreak=(typeof window.cngIsFridayBreak==='function')&&window.cngIsFridayBreak(new Date());
     const badge=document.getElementById('cngOpenBadge');
     if(badge){
-      badge.innerHTML='<span class="dot"></span>'+(open?(isArabic?'مفتوح الآن · حتى '+cngFmtHour(window.cngShopHours.close):'Open now · until '+cngFmtHour(window.cngShopHours.close)):(isArabic?'مغلق · يفتح '+cngFmtHour(window.cngShopHours.open):'Closed · opens at '+cngFmtHour(window.cngShopHours.open)));
+      var badgeTxt;
+      if(open)badgeTxt=(isArabic?'مفتوح الآن · حتى '+cngFmtHour(window.cngShopHours.close):'Open now · until '+cngFmtHour(window.cngShopHours.close));
+      else if(friBreak)badgeTxt=(isArabic?'مغلق · استراحة الصلاة · يفتح '+cngFmtHour('13:00'):'Closed · prayer break · reopens '+cngFmtHour('13:00'));
+      else badgeTxt=(isArabic?'مغلق · يفتح '+cngFmtHour(window.cngNextOpenAt(new Date())):'Closed · opens at '+cngFmtHour(window.cngNextOpenAt(new Date())));
+      badge.innerHTML='<span class="dot"></span>'+badgeTxt;
       badge.classList.toggle('closed',!open);
     }
     const about=document.getElementById('cngAboutHours');
     if(about){about.textContent=(isArabic?'مفتوح يومياً ':'Open daily ')+cngFmtHour(window.cngShopHours.open)+' – '+cngFmtHour(window.cngShopHours.close);}
+    const fri=document.getElementById('cngAboutFridayHours');
+    if(fri){fri.textContent=tr('Friday: closed ','الجمعة: مغلق ')+cngFmtHour('10:00')+' – '+cngFmtHour('13:00')+tr(' (prayer break), then open until ',' (استراحة الصلاة)، ثم مفتوح حتى ')+cngFmtHour(window.cngShopHours.close);}
   };
   /* tr() lives in the Received-popup IIFE, not here — a local copy, same logic. */
   function tr(en,ar){return (typeof isArabic!=='undefined'&&isArabic)?ar:en;}
@@ -4521,7 +4555,13 @@ async function cngShortenUrl(u){
   window.cngShowClosedPopup=function(){
     var t=document.getElementById('cngClosedTitle');if(t)t.innerText=tr('The shop is closed now','المتجر مغلق الآن');
     var b=document.getElementById('cngClosedBody');
-    if(b)b.innerHTML=escHtml(tr('Opens at ','يفتح الساعة ')+cngFmtHour(window.cngShopHours.open))+'<br>'+escHtml(tr('You can still browse the menu.','يمكنك تصفح القائمة.'));
+    if(b){
+      if(window.cngIsFridayBreak&&window.cngIsFridayBreak(new Date())){
+        b.innerHTML=escHtml(tr('Friday prayer break — closed 10:00 AM – 1:00 PM.','استراحة صلاة الجمعة — مغلق 10:00 ص – 1:00 م.'))+'<br>'+escHtml(tr('Reopens at ','يُعاد فتحه الساعة ')+cngFmtHour('13:00'))+'<br>'+escHtml(tr('You can still browse the menu.','يمكنك تصفح القائمة.'));
+      }else{
+        b.innerHTML=escHtml(tr('Opens at ','يفتح الساعة ')+cngFmtHour(window.cngNextOpenAt?window.cngNextOpenAt(new Date()):window.cngShopHours.open))+'<br>'+escHtml(tr('You can still browse the menu.','يمكنك تصفح القائمة.'));
+      }
+    }
     var btn=document.getElementById('cngClosedBtn');if(btn)btn.innerText=tr('Browse the menu','تصفح القائمة');
     if(typeof window.openModal==='function')window.openModal('cngClosedModal');
   };
@@ -4562,7 +4602,9 @@ async function cngShortenUrl(u){
     const label=sv.address?escHtml(sv.address):(Number(sv.lat).toFixed(5)+', '+Number(sv.lng).toFixed(5));
     body.innerHTML='<div style="font-size:12px;line-height:1.7;color:#171c28"><b>'+label+'</b>'+(when?' · <span style="color:#676f7c">'+when+'</span>':'')+'</div>'
       +'<a href="'+escHtml(sv.mapsUrl)+'" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;font-weight:700;color:#0b6b3a">'+(isArabic?'عرض على الخريطة':'View on map')+' ↗</a>'
-      +(sv.photoUrl?'<div style="margin-top:8px"><img src="'+escHtml(sv.photoUrl)+'" alt="" style="width:100%;max-width:220px;border-radius:12px;display:block"></div>':'')
+      /* FIX BATCH 19D — the saved house photo is NOT shown here any more (it
+         looked terrible blown up in the account). The photo still lives in the
+         saved record (each new checkout photo replaces it) and on the order. */
       +'<div class="cng-saved-loc-row"><button type="button" onclick="window.cngSavedLocShare()">'+(isArabic?'تغيير':'Change')+'</button><button type="button" onclick="window.cngSavedLocRemove()">'+(isArabic?'إزالة':'Remove')+'</button></div>';
   };
   window.cngSavedLocShare=function(){
@@ -5523,6 +5565,10 @@ var CNG_CHECK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
       window.cngMaybeShowReceivedPopup=function(o){
         try{
           if(!o)return;
+          /* FIX BATCH 19D — the QR receipt view must not be covered by this
+             popup: while the receipt modal is open, skip asking (the watcher
+             retries on its next tick, after the receipt is closed). */
+          try{var _rm=document.getElementById('cngReceiptModal');if(_rm&&getComputedStyle(_rm).display!=='none'&&!_rm.classList.contains('modal-suspended'))return;}catch(e){}
           var stt=String(o.status||'new').toLowerCase();
           if(stt!=='new'&&stt!=='preparing'&&stt!=='ready'&&stt!=='completed')return;
           if(cngReceivedAsked(o))return;
@@ -5724,6 +5770,103 @@ var CNG_CHECK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
           else load();
         }catch(e){load();}
       };
+      /* ===== FIX BATCH 19D — QR receipt deep-link (#receipt-<orderId>) =====
+         The QR on the admin's printed receipt opens the app with
+         #receipt-<orderId>. Local orders (cng_my_orders / cng_last_order) are
+         checked first; if the order is not on this device it is looked up in
+         Firebase /customerOrders + /customerOrderHistory, but ONLY if it
+         belongs to this customer (same filter as the History modal). Found =
+         receipt view; not found = friendly toast + normal app load. */
+      function cngReceiptCashNoteLabel(v){
+        var s=String(v||'').trim().toLowerCase();
+        if(s==='exact')return tr('Exact amount','المبلغ بالضبط');
+        if(['500','200','100','50'].indexOf(s)!==-1)return s+' '+tr('SAR','ر.س');
+        return '';
+      }
+      window.cngShowOrderReceipt=function(o){
+        if(!o)return;
+        var box=document.getElementById('cngReceiptContent');if(!box)return;
+        var num=String(o.id||o.timestamp||'');
+        var when='';
+        try{var d=new Date(Number(o.timestamp||o.id)||Date.now());when=d.toLocaleDateString(tr('en-US','ar-SA'),{day:'numeric',month:'short',year:'numeric'})+' · '+d.toLocaleTimeString(tr('en-US','ar-SA'),{hour:'numeric',minute:'2-digit'});}catch(e){when=String(o.time||'');}
+        var phone='';
+        try{phone=o.customerPhoneMasked||((typeof cngMaskPhone==='function'&&o.customerPhone)?cngMaskPhone(o.customerPhone):'');}catch(e){}
+        var itemsHtml='';
+        (Array.isArray(o.items)?o.items:[]).forEach(function(it){
+          var line=(Number(it.price||0)*Number(it.qty||1)).toFixed(2);
+          itemsHtml+='<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;color:#394150"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(histItemName(it))+(it.flavour&&typeof window.cngFlavourName==='function'?' — '+esc(window.cngFlavourName(it.flavour)):'')+(it.size&&typeof window.cngSizeName==='function'?' — '+esc(window.cngSizeName(it.size)):'')+' &times; '+Number(it.qty||1)+'</span><span style="white-space:nowrap;flex:0 0 auto">'+line+' &#65020;</span></div>';
+        });
+        var sub=(o.subtotal!==undefined&&o.subtotal!==null)?Number(o.subtotal):Number(o.total||0);
+        var disc=Number(o.discountAmount||0), del=Number(o.deliveryCharge||0);
+        var pay=o.paymentMethod==='Card'?tr('Card','بطاقة'):tr('Cash','نقداً');
+        var cn=(o.paymentMethod!=='Card'&&o.cashNote)?' · '+cngReceiptCashNoteLabel(o.cashNote):'';
+        var ful=String(o.fulfillment||'pickup')==='delivery'?tr('Delivery','توصيل'):tr('Counter pickup','استلام من المتجر');
+        box.innerHTML='<div style="text-align:center;padding:4px 0 10px;border-bottom:1px dashed #d8dce3">'
+          +'<b style="display:block;font-size:18px;color:#171c28">Cup And Go</b>'
+          +'<span style="font-size:12px;color:#7d8595">'+esc(tr('WhatsApp Order','طلب واتساب'))+'</span></div>'
+          +'<div style="padding:10px 0 4px;font-size:12px;line-height:1.9;color:#394150">'
+          +'<div style="display:flex;justify-content:space-between"><span>'+esc(tr('Order #','رقم الطلب'))+'</span><b>#'+esc(num)+'</b></div>'
+          +'<div style="display:flex;justify-content:space-between"><span>'+esc(tr('Date','التاريخ'))+'</span><span>'+esc(when)+'</span></div>'
+          +'<div style="display:flex;justify-content:space-between"><span>'+esc(tr('Customer','العميل'))+'</span><b>'+esc(o.customerName||'')+(phone?' · '+esc(phone):'')+'</b></div>'
+          +'<div style="display:flex;justify-content:space-between"><span>'+esc(tr('Type','النوع'))+'</span><span>'+esc(ful)+(o.fulfillment==='delivery'&&o.deliveryAddress?' — '+esc(o.deliveryAddress):'')+'</span></div>'
+          +'</div>'
+          +'<div style="border-top:1px dashed #d8dce3;padding:8px 0 4px">'+itemsHtml+'</div>'
+          +'<div style="border-top:1px dashed #d8dce3;padding:8px 0 2px;font-size:12px;line-height:1.9;color:#394150">'
+          +'<div style="display:flex;justify-content:space-between"><span>'+esc(tr('Subtotal','المجموع الفرعي'))+'</span><span>'+sub.toFixed(2)+' &#65020;</span></div>'
+          +(disc>0?'<div style="display:flex;justify-content:space-between"><span>'+esc(tr('Discount','الخصم'))+'</span><span>−'+disc.toFixed(2)+' &#65020;</span></div>':'')
+          +(o.fulfillment==='delivery'?'<div style="display:flex;justify-content:space-between"><span>'+esc(tr('Delivery','التوصيل'))+'</span><span>'+(del>0?del.toFixed(2)+' &#65020;':esc(tr('FREE','مجاني')))+'</span></div>':'')
+          +'<div style="display:flex;justify-content:space-between;font-size:15px;font-weight:900;color:#171c28;border-top:1px dashed #d8dce3;margin-top:6px;padding-top:8px"><span>TOTAL</span><span>'+Number(o.total||0).toFixed(2)+' &#65020;</span></div>'
+          +'<div style="display:flex;justify-content:space-between"><span>'+esc(tr('Payment','الدفع'))+'</span><span>'+esc(pay)+esc(cn)+'</span></div>'
+          +'</div>'
+          +'<div style="text-align:center;padding:10px 0 2px;font-size:12px;color:#7d8595">☕ '+esc(tr('Thank you!','شكراً لك!'))+'</div>';
+        try{if(typeof window.openModal==='function')window.openModal('cngReceiptModal');}catch(e){}
+      };
+      function cngFindLocalReceiptOrder(id){
+        try{var list=JSON.parse(localStorage.getItem('cng_my_orders')||'[]');if(Array.isArray(list)){for(var i=0;i<list.length;i++){if(list[i]&&String(list[i].id)===String(id))return list[i];}}}catch(e){}
+        try{var last=JSON.parse(localStorage.getItem('cng_last_order')||'null');if(last&&String(last.id)===String(id))return last;}catch(e){}
+        return null;
+      }
+      function cngFindRemoteReceiptOrder(id){
+        return new Promise(function(resolve){
+          var done=false;
+          function finish(o){if(!done){done=true;resolve(o||null);}}
+          var jobs=[];var byKey={};
+          function addSnap(snap){try{var val=snap&&snap.val?snap.val():null;if(!val)return;var arr=Array.isArray(val)?val:Object.values(val);arr.forEach(function(o){if(!o)return;var k=(o.ownerUid||'')+'_'+String(o.id||o.timestamp||'');if(!byKey[k])byKey[k]=o;});}catch(e){}}
+          try{jobs.push(db.ref('/customerOrders').once('value').then(addSnap).catch(function(){}));}catch(e){}
+          try{jobs.push(db.ref('/customerOrderHistory').once('value').then(addSnap).catch(function(){}));}catch(e){}
+          var run=function(){
+            Promise.all(jobs).then(function(){
+              var orders=Object.values(byKey).filter(function(o){try{return (typeof cngOrderBelongsToThisCustomer==='function')?cngOrderBelongsToThisCustomer(o,''):true;}catch(e){return true;}});
+              var found=null;
+              for(var i=0;i<orders.length;i++){if(String(orders[i].id||orders[i].timestamp||'')===String(id)){found=orders[i];break;}}
+              finish(found);
+            }).catch(function(){finish(null);});
+            setTimeout(function(){finish(null);},8000);
+          };
+          try{if(typeof cngCustomerReady!=='undefined'&&cngCustomerReady&&cngCustomerReady.then){cngCustomerReady.then(run).catch(run);}else run();}catch(e){run();}
+        });
+      }
+      window.cngReceiptHashPresent=function(){return /^#receipt-\d+$/.test(String(location.hash||''));};
+      window.cngHandleReceiptHash=function(){
+        var m=String(location.hash||'').match(/^#receipt-(\d+)$/);
+        var id=m?m[1]:'';
+        if(!id){window.__cngReceiptHashPromise=null;window.__cngReceiptHashId='';return Promise.resolve(false);}
+        if(window.__cngReceiptHashPromise&&window.__cngReceiptHashId===id)return window.__cngReceiptHashPromise;
+        window.__cngReceiptHashId=id;
+        window.__cngReceiptHashPromise=(async function(){
+          try{
+            var o=cngFindLocalReceiptOrder(id);
+            if(!o)o=await cngFindRemoteReceiptOrder(id);
+            if(!o){
+              try{if(typeof showToast==='function')showToast(tr('Order not found','لم يتم العثور على الطلب'));}catch(e){}
+              return false;
+            }
+            window.cngShowOrderReceipt(o);
+            return true;
+          }catch(e){return false;}
+        })();
+        return window.__cngReceiptHashPromise;
+      };
       /* FIX BATCH 7.3-EXT — confirm receipt from the history row, anytime. */
       window.cngConfirmReceived=function(key){
         var o=(window.cngOrderHistoryList||{})[key];
@@ -5772,6 +5915,14 @@ var CNG_CHECK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
           else showToast(tr('All items in this order are unavailable now','جميع أصناف هذا الطلب غير متوفرة الآن'));
         }
       };
+      /* FIX BATCH 19D — receipt deep-link triggers: on a fresh visit the
+         welcome flow (checkWelcomePromo) hands over to the receipt handler;
+         on a refresh (no welcome flow) this delayed tick does it, and a
+         hashchange handles links opened while the app is already running. */
+      try{
+        window.addEventListener('hashchange',function(){try{if(window.cngReceiptHashPresent&&window.cngReceiptHashPresent())window.cngHandleReceiptHash();}catch(e){}});
+        setTimeout(function(){try{if(window.cngReceiptHashPresent&&window.cngReceiptHashPresent())window.cngHandleReceiptHash();}catch(e){}},2000);
+      }catch(e){}
     })();
     </script>
 <style id="cng-v18-bottom-nav">
