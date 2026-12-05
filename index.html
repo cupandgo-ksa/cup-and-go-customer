@@ -1103,10 +1103,10 @@ html.lang-ar .bottom-nav .nav-item span:last-child{direction:rtl!important;unico
                 </div>
 
                 <div class="cng-payment-card" id="cngPaymentCard">
-                    <div class="cng-payment-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="cng-ico" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> Payment Method / طريقة الدفع</div>
+                    <div class="cng-payment-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="cng-ico" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> <span id="cngPaymentTitle">Payment Method / طريقة الدفع</span></div>
                     <div class="cng-payment-options">
-                        <label class="cng-pay-option"><input type="radio" name="checkoutPaymentMethod" value="Cash"><span class="cng-pay-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="cng-ico" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg> Cash / نقداً</span></label>
-                        <label class="cng-pay-option"><input type="radio" name="checkoutPaymentMethod" value="Card"><span class="cng-pay-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="cng-ico" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> Card / بطاقة</span></label>
+                        <label class="cng-pay-option"><input type="radio" name="checkoutPaymentMethod" value="Cash"><span class="cng-pay-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="cng-ico" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg> <span id="cngPayCash">Cash / نقداً</span></span></label>
+                        <label class="cng-pay-option"><input type="radio" name="checkoutPaymentMethod" value="Card"><span class="cng-pay-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="cng-ico" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> <span id="cngPayCard">Card / بطاقة</span></span></label>
                     </div>
                     <div id="coCashNoteWrap" hidden>
                         <div class="co-cash-note-title" id="coCashNoteTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="cng-ico" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg> Which cash notes will you pay with?</div>
@@ -3607,6 +3607,9 @@ window.openHdProductImageById=function(encodedId){
 .cng-menu-search-row{display:grid;grid-template-columns:1fr 42px;gap:8px}
 .cng-menu-search-row input{min-width:0;height:44px;border:1px solid #e2e6ec;border-radius:14px;background:#f7f8fa;color:#171d2b;padding:0 13px;font-family:inherit;font-size:12px;outline:none}
 .cng-menu-search-row input:focus{border-color:#ff941f;box-shadow:0 0 0 3px rgba(255,148,31,.1)}
+/* FIX BATCH 10.2 — hide the browser's native search × so only the custom round clear button shows. */
+#cngMenuSearch::-webkit-search-cancel-button{-webkit-appearance:none!important;appearance:none!important;display:none!important}
+#cngMenuSearch::-ms-clear{display:none!important}
 .cng-search-clear{border:0;border-radius:14px;background:#f1f3f6;color:#5f6774;font-size:17px}
 .cng-menu-filters{display:flex;gap:7px;overflow-x:auto;padding-top:9px;scrollbar-width:none}.cng-menu-filters::-webkit-scrollbar{display:none}
 .cng-menu-filter{flex:0 0 auto;border:1px solid #e2e6ec;border-radius:12px;background:#fff;color:#69717e;padding:8px 11px;font-size:10px;font-weight:900;white-space:nowrap}
@@ -3665,19 +3668,21 @@ window.cngRenderFlavourBox=function(){
   if(!p||!(window.cngIsFlavourItem&&window.cngIsFlavourItem(p))){box.hidden=true;box.innerHTML='';return;}
   var ar=document.documentElement.dir==='rtl';
   var sel=window.cngDetailFlavour||'';
-  var opts=window.CNG_FLAVOURS.map(function(f){
+  var dots=window.CNG_FLAVOURS.map(function(f){
     var name=ar?f.ar:f.en;
-    return '<button type="button" class="cng-flavour-opt'+(sel===f.key?' selected':'')+'" data-flavour="'+f.key+'" onclick="cngPickFlavour(\''+f.key+'\',this)"><span class="cng-flavour-dot" style="background:'+f.color+'"></span><span class="cng-flavour-name">'+name+'</span></button>';
+    return '<button type="button" class="cng-flavour-dot-btn'+(sel===f.key?' selected':'')+'" data-flavour="'+f.key+'" aria-label="'+name+'" onclick="cngPickFlavour(\''+f.key+'\',this)"><span class="cng-flavour-dot" style="background:'+f.color+'"></span><span class="cng-flavour-check">✓</span></button>';
   }).join('');
-  box.innerHTML='<div class="cng-flavour-title">'+(ar?'اختر النكهة':'Choose a flavour')+'</div><div class="cng-flavour-grid">'+opts+'</div>'+(sel?'':'<div class="cng-flavour-hint">'+(ar?'اختر النكهة أولاً لإضافة الصنف':'Choose a flavour to add this item')+'</div>');
+  var selF=sel?window.cngFlavourByKey(sel):null;
+  var chosen=selF?'<span class="cng-flavour-chosen-name">'+(ar?selF.ar:selF.en)+'</span>':'<span class="cng-flavour-hint">'+(ar?'اختر النكهة أولاً لإضافة الصنف':'Choose a flavour to add this item')+'</span>';
+  box.innerHTML='<div class="cng-flavour-title">'+(ar?'اختر النكهة':'Choose a flavour')+'</div><div class="cng-flavour-row">'+dots+'</div><div class="cng-flavour-chosen">'+chosen+'</div>';
   box.hidden=false;
   var add=document.getElementById('cngDetailAdd');
   if(add){add.textContent=(ar?'أضف · ':'Add · ')+Number(p.price||0).toFixed(2)+' ﷼';}
 };
 window.cngPickFlavour=function(key,btn){
   window.cngDetailFlavour=key;
-  try{document.querySelectorAll('#cngFlavourBox .cng-flavour-opt').forEach(function(b){b.classList.toggle('selected',b.getAttribute('data-flavour')===key);});}catch(e){}
-  try{var hint=document.querySelector('#cngFlavourBox .cng-flavour-hint');if(hint)hint.style.display='none';}catch(e){}
+  try{document.querySelectorAll('#cngFlavourBox .cng-flavour-dot-btn').forEach(function(b){b.classList.toggle('selected',b.getAttribute('data-flavour')===key);});}catch(e){}
+  try{var ar2=document.documentElement.dir==='rtl';var f2=window.cngFlavourByKey(key);var chosenEl=document.querySelector('#cngFlavourBox .cng-flavour-chosen');if(chosenEl&&f2){chosenEl.innerHTML='<span class="cng-flavour-chosen-name">'+(ar2?f2.ar:f2.en)+'</span>';}}catch(e){}
   try{
     var add=document.getElementById('cngDetailAdd');
     if(add){var p=null;try{var id=window.detailProductId||'';if(id&&typeof menuProducts!=='undefined'&&menuProducts)p=menuProducts.find(function(x){return String(x.id)===String(id);});}catch(e){}if(p){add.disabled=false;add.textContent=(document.documentElement.dir==='rtl'?'أضف · ':'Add · ')+Number(p.price||0).toFixed(2)+' ﷼';}}
@@ -3945,12 +3950,25 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
 .cng-flavour-box{margin:12px 0 4px}
 .cng-flavour-box[hidden]{display:none}
 .cng-flavour-title{font-size:12px;font-weight:800;color:#783344;margin-bottom:8px}
-.cng-flavour-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.cng-flavour-opt{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1.5px solid #e9e1e4;border-radius:12px;background:#fff;color:#342c30;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;text-align:start;min-height:42px}
-.cng-flavour-opt.selected{border-color:#783344;background:#f6edef;color:#783344}
+/* FIX BATCH 9 — one row of round colour dots (no name pills): the 2-col pill grid
+   overflowed the modal on phones (long names like "Bubble Gum Cherry" pushed the
+   right column off-screen). Measured modal inner width is 272px, so 8 dots x 28px
+   + 7x5px gaps + 4px row padding = 263px and all 8 fit with no scrolling;
+   overflow-x:auto is a safety valve inside the row only. */
+.cng-flavour-row{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:center;align-items:center;gap:5px;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:4px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cng-flavour-row::-webkit-scrollbar{display:none}
+.cng-flavour-dot-btn{position:relative;flex:0 0 auto;width:28px;height:28px;padding:0;border:2px solid transparent;border-radius:50%!important;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit}
+.cng-flavour-dot-btn .cng-flavour-dot{width:24px;height:24px}
+.cng-flavour-dot-btn.selected{border-color:#783344}
+.cng-flavour-dot-btn.selected .cng-flavour-dot{animation:cngFlavourDotPop .3s ease}
+.cng-flavour-check{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:900;line-height:1;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.cng-flavour-dot-btn.selected .cng-flavour-check{display:flex;animation:cngFlavourDotPop .3s ease}
+@keyframes cngFlavourDotPop{0%{transform:scale(.65)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.cng-flavour-chosen{margin-top:10px;min-height:19px;text-align:center;font-size:13px;font-weight:800;color:#783344;line-height:1.35}
+.cng-flavour-chosen-name{display:inline-block;animation:cngFlavourNamePop .35s ease}
+@keyframes cngFlavourNamePop{from{opacity:0;transform:translateY(4px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
 .cng-flavour-dot{width:18px;height:18px;border-radius:50%!important;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(0,0,0,.10)}
-.cng-flavour-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cng-flavour-hint{font-size:11px;color:#8e6a73;margin-top:8px}
+.cng-flavour-hint{font-size:11px;color:#8e6a73;font-weight:400}
 .cng-cart-flavour{display:flex;align-items:center;gap:6px;font-size:11px;color:#783344;margin-top:4px;font-weight:700}
 .cng-cart-flavour .cng-flavour-dot{width:12px;height:12px}
 </style>
@@ -4059,7 +4077,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
  window.cngUpdateWhatsAppConfirmButton=function(){};
  const oldConfirm=document.getElementById('cngWhatsAppConfirmBtn');if(oldConfirm)oldConfirm.remove();
  function language(){
-  const labels={coFulfillmentTitle:tr('How would you like your order?','كيف تحب تستلم طلبك؟'),coPickupLabel:tr('Shop pickup','استلام من المتجر'),coDeliveryLabel:tr('Delivery','توصيل'),coUseGPS:tr('Share my location','مشاركة موقعي'),coPickMap:tr('Choose on map','اختيار من الخريطة'),coClearLocation:tr('Clear pin','مسح الموقع'),coAddressLabel:tr('Address / building / apartment','العنوان / المبنى / الشقة'),coLocationConsent:tr('Confirming shares your delivery location with the shop for your driver.','عند التأكيد يُرسل موقع التوصيل للمتجر ليشاركه مع السائق.'),coDeliveryTerms:tr('Delivery availability and any fee are confirmed by the shop.','المتجر يؤكد توفر التوصيل وأي رسوم قبل التنفيذ.'),coMapTitle:tr('Choose your delivery location','حدد موقع التوصيل'),coMapCaption:tr('Tap the map to place your pin, then confirm.','اضغط على الخريطة لتحديد موقعك ثم أكد.'),coMapConfirm:tr('Confirm this location','تأكيد هذا الموقع'),coCashNoteTitle:tr('Which cash notes will you pay with?','ما فئة النقد التي ستدفع بها؟'),coCashNoteHint:tr('So the shop knows what change to bring.','ليعرف المتجر ما الصرف الذي يحضره.'),coCashNoteExact:tr('Exact amount','المبلغ بالضبط'),checkoutNoteTitle:tr('Order Note','ملاحظة الطلب')};Object.entries(labels).forEach(([id,text])=>{const el=document.getElementById(id); if(!el) return; if(id==='coUseGPS'){ el.innerHTML=cngIcon('pin')+' '+text; } else if(id==='coCashNoteTitle'){ el.innerHTML=cngIcon('cash')+' '+text; } else el.textContent=text;});address.placeholder=tr('Street, building, floor, delivery instructions…','الشارع، المبنى، الدور، تعليمات التوصيل…');var __coNote=document.getElementById('checkoutOrderNote');if(__coNote)__coNote.placeholder=tr('e.g. Less ice, no sugar, call when ready...','مثال: ثلج أقل، بدون سكر، اتصل بي عند التجهيز...');locationView();}
+  const labels={coFulfillmentTitle:tr('How would you like your order?','كيف تحب تستلم طلبك؟'),coPickupLabel:tr('Shop pickup','استلام من المتجر'),coDeliveryLabel:tr('Delivery','توصيل'),coUseGPS:tr('Share my location','مشاركة موقعي'),coPickMap:tr('Choose on map','اختيار من الخريطة'),coClearLocation:tr('Clear pin','مسح الموقع'),coAddressLabel:tr('Address / building / apartment','العنوان / المبنى / الشقة'),coLocationConsent:tr('Confirming shares your delivery location with the shop for your driver.','عند التأكيد يُرسل موقع التوصيل للمتجر ليشاركه مع السائق.'),coDeliveryTerms:tr('Delivery availability and any fee are confirmed by the shop.','المتجر يؤكد توفر التوصيل وأي رسوم قبل التنفيذ.'),coMapTitle:tr('Choose your delivery location','حدد موقع التوصيل'),coMapCaption:tr('Tap the map to place your pin, then confirm.','اضغط على الخريطة لتحديد موقعك ثم أكد.'),coMapConfirm:tr('Confirm this location','تأكيد هذا الموقع'),coCashNoteTitle:tr('Which cash notes will you pay with?','ما فئة النقد التي ستدفع بها؟'),coCashNoteHint:tr('So the shop knows what change to bring.','ليعرف المتجر ما الصرف الذي يحضره.'),coCashNoteExact:tr('Exact amount','المبلغ بالضبط'),checkoutNoteTitle:tr('Order Note','ملاحظة الطلب'),cngPaymentTitle:tr('Payment Method','طريقة الدفع'),cngPayCash:tr('Cash','نقداً'),cngPayCard:tr('Card','بطاقة')};Object.entries(labels).forEach(([id,text])=>{const el=document.getElementById(id); if(!el) return; if(id==='coUseGPS'){ el.innerHTML=cngIcon('pin')+' '+text; } else if(id==='coCashNoteTitle'){ el.innerHTML=cngIcon('cash')+' '+text; } else el.textContent=text;});address.placeholder=tr('Street, building, floor, delivery instructions…','الشارع، المبنى، الدور، تعليمات التوصيل…');var __coNote=document.getElementById('checkoutOrderNote');if(__coNote)__coNote.placeholder=tr('e.g. Less ice, no sugar, call when ready...','مثال: ثلج أقل، بدون سكر، اتصل بي عند التجهيز...');locationView();}
  const oldTranslations=applyTranslations;applyTranslations=function(...args){const value=oldTranslations.apply(this,args);language();return value;};
  // Cash-note section: show only when Cash is the chosen payment method.
  document.querySelectorAll('input[name="checkoutPaymentMethod"]').forEach(r=>r.addEventListener('change',()=>{const w=document.getElementById('coCashNoteWrap');if(w)w.hidden=document.querySelector('input[name="checkoutPaymentMethod"]:checked')?.value!=='Cash';}));
@@ -4646,7 +4664,7 @@ div.header::after{content:"";position:absolute;left:7%;right:7%;bottom:-1px;heig
 /* ===== FIX BATCH 6.11 — clock back, menu-style (absolute under the buttons, never in the flex flow) ===== */
 .header .header-actions .lang-container{position:static!important}
 .header .header-actions{position:static!important}
-.header .header-actions .live-clock{display:block!important;position:absolute!important;bottom:8px!important;inset-inline-end:18px!important;font:800 10px/1 Inter,Arial,sans-serif!important;color:rgba(255,255,255,.66)!important}
+.header .header-actions .live-clock{display:block!important;position:absolute!important;bottom:16px!important;inset-inline-end:24px!important;font:800 10px/1 Inter,Arial,sans-serif!important;color:rgba(255,255,255,.66)!important}
 /* ===== FIX BATCH 6.6 — cart customer lines: real block rows, never joined ===== */
 .saved-profile-card .cng-cust-line{display:flex!important;align-items:center!important;gap:6px!important;min-width:0!important}
 .saved-profile-card .cng-cust-line svg{flex:0 0 auto!important}
@@ -4687,8 +4705,8 @@ html[dir="ltr"] .header,html[dir="ltr"] .header-left,html[dir="ltr"] .header-act
    The old v6.11 inset-inline-end rule landed on the wrong side on his phone — replaced with physical left/right. */
 .header .header-actions{position:static!important;}
 .header .header-actions .lang-container{position:static!important;}
-.header .header-actions .live-clock{position:absolute!important;bottom:8px!important;right:18px!important;left:auto!important;inset-inline-end:auto!important;}
-html[dir="rtl"] .header .header-actions .live-clock{right:auto!important;left:18px!important;}
+.header .header-actions .live-clock{position:absolute!important;bottom:16px!important;right:24px!important;left:auto!important;}
+html[dir="rtl"] .header .header-actions .live-clock{right:auto!important;left:24px!important;}
 /* ===== FIX BATCH 7.2 — add buttons: feedback never changes size (safety net for the JS width lock) ===== */
 .cng-sug-add{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}
 .cng-detail-add{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}
