@@ -6003,6 +6003,69 @@ html .bottom-nav .nav-item.active:not(#cngNavHome) i{color:#783344!important;}</
 #btnPlaceOrder{margin-bottom:32px!important;background:linear-gradient(135deg,#22c55e,#128c4a)!important;border:2px solid rgba(255,255,255,.65)!important;border-radius:16px!important;box-shadow:0 14px 32px rgba(18,140,74,.45),0 4px 12px rgba(18,140,74,.28)!important}
 #btnPlaceOrder .cng-ico{width:22px!important;height:22px!important}
 </style>
+
+<style id="cng-v19f">
+/* ===== Batch 19F — bottom nav is a floating rounded PILL BAR like the admin's =====
+   Admin pill: floating, fully rounded, items flat and evenly spaced (52px high).
+   Customer pill: same shape, but white/light glassy to match the customer app.
+   Home sits FLAT in the pill — the raised 60px maroon-gold circle from 18B is gone
+   (its label shows again, like Cart/Profile). Background/border/shadow/backdrop
+   are left to the existing white-glass rules (cng-v18-bottom-nav + the 4756 block);
+   this block only sets geometry + flattens Home. */
+.bottom-nav{
+  display:flex!important;justify-content:space-evenly!important;align-items:center!important;
+  height:78px!important;
+  left:max(14px,env(safe-area-inset-left))!important;
+  right:max(14px,env(safe-area-inset-right))!important;
+  bottom:max(14px,env(safe-area-inset-bottom))!important;
+  max-width:560px!important;margin-left:auto!important;margin-right:auto!important;
+  padding:6px 10px!important;gap:4px!important;
+  border-radius:39px!important;
+}
+.bottom-nav .nav-item[data-tab]{
+  flex:1 1 0!important;width:auto!important;min-width:0!important;max-width:none!important;
+  height:62px!important;margin:0!important;top:auto!important;
+  padding:5px 2px!important;box-sizing:border-box!important;
+  background:transparent!important;background-image:none!important;
+  border:none!important;box-shadow:none!important;border-radius:18px!important;
+  transform:none!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;
+}
+.bottom-nav .nav-item[data-tab] i{
+  width:46px!important;height:46px!important;flex:0 0 auto!important;
+  font-size:28px!important;
+}
+.bottom-nav .nav-item[data-tab] span:not(.cart-nav-badge){font-size:11px!important;line-height:1!important;}
+/* Home FLAT — undo the 18B raised circle (maroon-gold, cng-v18-bottom-nav) and the
+   older orange circle (navigation-cleanup block): no circle, no gradient, no ring,
+   no lift, no hidden label. */
+#cngNavHome{
+  flex:1 1 0!important;width:auto!important;min-width:0!important;max-width:none!important;
+  height:62px!important;min-height:62px!important;max-height:62px!important;margin:0!important;margin-top:0!important;
+  border-radius:18px!important;
+  background:transparent!important;background-image:none!important;background-color:transparent!important;
+  border:none!important;box-shadow:none!important;
+  transform:none!important;
+  padding:5px 2px!important;box-sizing:border-box!important;flex-direction:column!important;gap:4px!important;
+}
+#cngNavHome.active{
+  background:transparent!important;background-image:none!important;background-color:transparent!important;
+  border:none!important;box-shadow:none!important;transform:none!important;
+}
+#cngNavHome i{
+  width:46px!important;height:46px!important;flex:0 0 auto!important;
+  background:transparent!important;background-image:none!important;background-color:transparent!important;
+  color:#5b6472!important;font-size:28px!important;
+  border:none!important;box-shadow:none!important;border-radius:0!important;
+  padding:0!important;transform:none!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+}
+#cngNavHome.active i{color:#783344!important;background:transparent!important;box-shadow:none!important;}
+#cngNavHome span{display:block!important;color:#5b6472!important;font-size:11px!important;font-weight:800!important;line-height:1!important;}
+#cngNavHome.active span{color:#783344!important;}
+/* Active tab: maroon icon AND maroon label on all three (the label was orange before). */
+.bottom-nav .nav-item[data-tab].active:not(#cngNavHome) span:not(.cart-nav-badge){color:#783344!important;}
+</style>
 </body>
 </html>
 
