@@ -4725,54 +4725,120 @@ html[dir="rtl"] .header .header-actions .live-clock{right:auto!important;left:18
 
 <script>
 /* FIX BATCH 5.3 — refresh keeps the scroll position (stay exactly where you were). */
-/* Root cause: on reload the page went back to the top because nothing saved/restored the scroll
-   position, and the menu products load async from Firebase so the browser's own restore fails.
-   This saves scrollY (throttled) + on pagehide, and restores it on a returning load with retries
-   while the products load (stops as soon as the position sticks, or if the user scrolls). */
+/* LIVE FAILURE (2026-12-05 18:02, real Firebase): scroll ~2 pages down, reload,
+   page came back NEAR THE TOP — twice. Cart + language persisted; only scroll
+   was lost. The mocked probe passed because mock data arrived fast.
+   Root causes, all verified in the code:
+   (a) Retry budget was only 8 x 350ms = 2.8s. Live, Firebase /products can
+       take 2-4s+ to arrive; the interval expired BEFORE the page was tall
+       enough, and nothing ever retried (the window-load hook fires once and
+       also returns false while the page is short).
+   (b) ANY scroll event set userScrolled=true forever. That includes the
+       restore's own scrollTo landing after the 80ms `restoring` window
+       (main thread busy rendering 37 cards), and scroll-anchoring
+       adjustments as images load — one stray event killed the restore.
+   (c) Restore ran ONLY on the 350ms timer + window load — never when the
+       product grid actually rendered or images finished loading.
+   (d) renderMenu() does grid.innerHTML='' — every re-render (products
+       listener, order-history listener, language switch) collapses the page
+       and the browser clamps scrollY toward 0; if that happens after the
+       restore already "succeeded", the scroll was lost with no retry left.
+   Fix: retry until the position actually STICKS, up to ~10s; re-trigger on
+   grid render + image load + resize + window load; a scroll only counts as
+   "the user scrolled" AFTER a successful restore AND moving away from the
+   target — never an early scroll, the browser's own attempt, or our own
+   scrollTo. The batch-7.4 refresh loading cover is untouched: the restore
+   still works with the intro covering the load, no welcome popup on refresh. */
 (function(){
   var KEY='cng_scroll_y';
   var saved=0;
   try{ saved=parseInt(sessionStorage.getItem(KEY)||'0',10)||0; }catch(e){}
   try{ if('scrollRestoration' in history){ history.scrollRestoration='manual'; } }catch(e){}
-  var restoring=false, userScrolled=false, ticking=false;
+  var restored=false, userScrolled=false, ticking=false, restoring=false;
+  var DEADLINE=Date.now()+10000; /* ~10s window: live Firebase can take 2-4s+ */
+  var iv=null, sched=false;
   function saveScroll(){
     try{ sessionStorage.setItem(KEY, String(Math.round(window.scrollY||0))); }catch(e){}
   }
-  function onScroll(){
-    if(restoring) return;
-    userScrolled=true;
-    if(ticking) return; ticking=true;
-    requestAnimationFrame(function(){ ticking=false; saveScroll(); });
-  }
-  function restoreScroll(){
+  function stopRetries(){ if(iv){ clearInterval(iv); iv=null; } }
+  function tryRestore(){
     if(saved<=0 || userScrolled) return false;
+    if(Date.now()>DEADLINE){ stopRetries(); return false; }
     try{
       var max=Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       var target=Math.min(saved, max);
-      /* FIX BATCH 7.4b — the page is still short (products loading) so the saved
-         position is not reachable yet: keep retrying instead of reporting success.
-         Previously target=0 matched scrollY=0 and the interval stopped early. */
+      /* Page still short (products loading): keep waiting, do NOT report success. */
       if(target<saved) return false;
       if(Math.abs((window.scrollY||0)-target)>4){
         restoring=true;
-        window.scrollTo(0,target);
-        setTimeout(function(){ restoring=false; }, 80);
+        try{ window.scrollTo({top:target, behavior:'instant'}); }
+        catch(e){ window.scrollTo(0,target); }
+        /* Safety: clear the guard even if no scroll event arrives. The guard is
+           ALSO consumed by the scroll event itself (see onScroll), so a scrollTo
+           that lands late can never set userScrolled. */
+        setTimeout(function(){ restoring=false; }, 1000);
         return false;
       }
+      /* Position stuck. Keep the interval alive until the deadline anyway: a
+         later re-render (products/history listener) can wipe the scroll again,
+         and the next tick re-applies it. */
+      restored=true;
       return true;
     }catch(e){ return false; }
+  }
+  function scheduleRestore(){
+    if(sched) return; sched=true;
+    requestAnimationFrame(function(){ sched=false; tryRestore(); });
+  }
+  function startRetries(){
+    if(iv || saved<=0 || userScrolled) return;
+    tryRestore();
+    iv=setInterval(function(){
+      tryRestore();
+      if(Date.now()>DEADLINE) stopRetries();
+    }, 350);
+  }
+  function onScroll(){
+    /* Our own scrollTo: consume the event whenever it lands (no fixed window —
+       under load it can arrive late) and NEVER let it cancel the restore. */
+    if(restoring){ restoring=false; return; }
+    /* A scroll only counts as the user scrolling AFTER a successful restore
+       AND moving away from the target. Early scrolls, the browser's own
+       restore attempt and layout shifts never cancel the retries. */
+    if(restored){
+      try{
+        if(Math.abs((window.scrollY||0)-saved)>50){ userScrolled=true; stopRetries(); }
+      }catch(e){}
+    }
+    if(ticking) return; ticking=true;
+    requestAnimationFrame(function(){ ticking=false; saveScroll(); });
   }
   var returning=false;
   try{ returning=document.documentElement.classList.contains('cng-returning'); }catch(e){}
   if(returning && saved>0){
-    var tries=0;
-    var iv=setInterval(function(){
-      tries++;
-      var done=restoreScroll();
-      if(done || userScrolled || tries>=8) clearInterval(iv);
-    }, 350);
-    window.addEventListener('load', function(){ restoreScroll(); });
+    startRetries();
+    /* Re-trigger when the product grid actually renders (renderMenu() rebuilds
+       #menuGrid on products / order-history / language changes — each rebuild
+       can wipe the scroll). */
+    try{
+      var grid=document.getElementById('menuGrid');
+      if(grid && window.MutationObserver){
+        new MutationObserver(function(){ scheduleRestore(); })
+          .observe(grid, {childList:true, subtree:true});
+      }
+    }catch(e){}
+    /* Re-trigger when product/banner images finish loading (late loads grow
+       the page and can shift the scroll). Capture phase catches IMG loads. */
+    try{
+      document.addEventListener('load', function(e){
+        if(e && e.target && e.target.tagName==='IMG') scheduleRestore();
+      }, true);
+    }catch(e){}
+    window.addEventListener('resize', scheduleRestore);
+    window.addEventListener('load', function(){ tryRestore(); });
   }
+  /* Any other code (render hooks, intro dismiss) can nudge the restore. */
+  try{ window.__cngTryRestoreScroll=tryRestore; }catch(e){}
   window.addEventListener('scroll', onScroll, {passive:true});
   window.addEventListener('pagehide', saveScroll);
   window.addEventListener('beforeunload', saveScroll);
