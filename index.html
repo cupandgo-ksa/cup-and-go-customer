@@ -4311,7 +4311,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
    var _pct=(_ms>0&&_md>0)?Math.round(_md/_ms*100):0;
    var _isDel=o.fulfillment==='delivery';
    var _cust='*👤 Customer*\nName: '+(o.customerName||'')+'\nMobile: '+(o.customerPhone||'')+'\n'+(_isDel?('🚚 Delivery — '+(o.deliveryAddress||'')):'🏪 Pickup at shop');
-   var _loc=_isDel?mapURL(o.deliveryLocation):'';
+   var _loc=_isDel?(o._shortMapUrl||mapURL(o.deliveryLocation)):'';
    if(_loc)_cust+='\n📍 '+_loc;
    var _items=(o.items||[]).map(function(i,idx){
      var _lp=(Number(i.price||0)*Number(i.qty||1)).toFixed(2);
@@ -4322,10 +4322,27 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
      return _s;
    }).join('\n');
    var _bill='*💰 Bill*\nSubtotal: '+_ms.toFixed(2)+' SAR\n'+(_md>0?('Discount'+(_pct?' ('+_pct+'%)':'')+': -'+_md.toFixed(2)+' SAR\n'):'')+(_isDel?('Delivery: '+(_ml>0?_ml.toFixed(2)+' SAR':'FREE')+'\n'):'')+'*Total: '+Number(o.total||0).toFixed(2)+' SAR*\nPayment: '+pay+cn;
-   var _photo=o.housePhotoUrl?('\n\n📷 House photo: '+o.housePhotoUrl):'';
+   var _photo=o.housePhotoUrl?('\n\n📷 House photo: '+(o._shortPhotoUrl||o.housePhotoUrl)):'';
    return '*☕ Cup And Go — New Order*\n━━━━━━━━━━━━━━\n'+_cust+'\n\n*Order #'+o.id+'*\n🕙 '+tm+'\n\n*📦 Items*\n'+_items+'\n\n'+_bill+_photo;
  }
- function openWhatsAppOrder(o){const s=window.__latestCustomerSettings||{};const p=phone(s.shopWhatsApp||s.ownerPhone);if(!p){showToast(isArabic?'لم يضف المتجر رقم واتساب بعد':'The shop has not added its WhatsApp number yet');return false;}window.open('https://wa.me/'+p+'?text='+encodeURIComponent(message(o)),'_blank','noopener');return true;}
+/* FIX BATCH 18G — short links in the WhatsApp message (his call): the photo +
+   maps URLs are shortened with is.gd (free, no key). NO photo = NO link at all
+   (his rule): the shortener only runs when a URL actually exists. On any failure
+   the FULL URL is used, so the order is never blocked. The order record keeps
+   the FULL URLs; only the message gets the short ones. */
+async function cngShortenUrl(u){
+  if(!u) return u;
+  try{
+    var c=new AbortController();
+    var t=setTimeout(function(){try{c.abort();}catch(e){}},2500);
+    var r=await fetch('https://is.gd/create.php?format=simple&url='+encodeURIComponent(u),{signal:c.signal});
+    clearTimeout(t);
+    if(!r.ok) return u;
+    var s=(await r.text()||'').trim();
+    return (s.indexOf('https://is.gd/')===0)?s:u;
+  }catch(e){ return u; }
+}
+ async function openWhatsAppOrder(o){const s=window.__latestCustomerSettings||{};const p=phone(s.shopWhatsApp||s.ownerPhone);if(!p){showToast(isArabic?'لم يضف المتجر رقم واتساب بعد':'The shop has not added its WhatsApp number yet');return false;}var o2=Object.assign({},o);try{var jobs=[];if(o2.housePhotoUrl)jobs.push(cngShortenUrl(o2.housePhotoUrl).then(function(u){o2._shortPhotoUrl=u;}));var _m=(o2.fulfillment==='delivery')?mapURL(o2.deliveryLocation):'';if(_m)jobs.push(cngShortenUrl(_m).then(function(u){o2._shortMapUrl=u;}));await Promise.all(jobs);}catch(e){}window.open('https://wa.me/'+p+'?text='+encodeURIComponent(message(o2)),'_blank','noopener');return true;}
  window.cngOpenWhatsAppOrder=openWhatsAppOrder;
  function updateShare(){}
  window.cngShareLastOrderWhatsApp=function(){const o=currentOrder();if(o&&typeof window.cngOpenWhatsAppOrder==='function')window.cngOpenWhatsAppOrder(o);};
@@ -4354,11 +4371,12 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   let pendingFile=null;
   window.cngHousePhotoUrl='';
   const sec=document.createElement('section');sec.className='co-house-photo';sec.id='cngHousePhotoSec';
-  sec.innerHTML='<h4 id="cngHousePhotoTitle"></h4><p class="co-location-status" id="cngHousePhotoSub"></p><input type="file" id="cngHousePhotoInput" accept="image/*" hidden><button type="button" id="cngHousePhotoBtn"></button><div id="cngHousePhotoPrevWrap" hidden style="margin-top:10px"><div style="display:flex;align-items:center;gap:10px"><img id="cngHousePhotoPrev" alt="" style="width:54px;height:54px;object-fit:cover;border-radius:12px;flex:0 0 auto;display:block"><div style="min-width:0;flex:1"><div id="cngHousePhotoName" style="font-size:12px;font-weight:800;color:#202532;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div><div id="cngHousePhotoSize" style="font-size:10px;color:#7c8290;margin-top:2px"></div></div><button type="button" id="cngHousePhotoRemove" style="flex:0 0 auto;width:30px;height:30px;border-radius:10px;border:0;background:#f5edf0;color:#783344;font-weight:900">✕</button></div></div><p class="co-location-status" id="cngHousePhotoStatus" role="status"></p>';
+  sec.innerHTML='<h4 id="cngHousePhotoTitle"></h4><p class="co-location-status" id="cngHousePhotoSub"></p><input type="file" id="cngHousePhotoInput" accept="image/*" hidden><input type="file" id="cngHousePhotoCameraInput" accept="image/*" capture="environment" hidden><div style="display:flex;gap:8px"><button type="button" id="cngHousePhotoBtn"></button><button type="button" id="cngHousePhotoCamBtn"></button></div><div id="cngHousePhotoPrevWrap" hidden style="margin-top:10px"><div style="display:flex;align-items:center;gap:10px"><img id="cngHousePhotoPrev" alt="" style="width:54px;height:54px;object-fit:cover;border-radius:12px;flex:0 0 auto;display:block"><div style="min-width:0;flex:1"><div id="cngHousePhotoName" style="font-size:12px;font-weight:800;color:#202532;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div><div id="cngHousePhotoSize" style="font-size:10px;color:#7c8290;margin-top:2px"></div></div><button type="button" id="cngHousePhotoRemove" style="flex:0 0 auto;width:30px;height:30px;border-radius:10px;border:0;background:#f5edf0;color:#783344;font-weight:900">✕</button></div></div><p class="co-location-status" id="cngHousePhotoStatus" role="status"></p>';
   const host=document.querySelector('.co-delivery');if(host&&host.parentNode)host.parentNode.insertBefore(sec,host.nextSibling);
-  const input=document.getElementById('cngHousePhotoInput'),btn=document.getElementById('cngHousePhotoBtn'),prev=document.getElementById('cngHousePhotoPrev'),wrap=document.getElementById('cngHousePhotoPrevWrap'),status=document.getElementById('cngHousePhotoStatus');
+  const input=document.getElementById('cngHousePhotoInput'),btn=document.getElementById('cngHousePhotoBtn'),prev=document.getElementById('cngHousePhotoPrev'),wrap=document.getElementById('cngHousePhotoPrevWrap'),status=document.getElementById('cngHousePhotoStatus'),camInput=document.getElementById('cngHousePhotoCameraInput'),camBtn=document.getElementById('cngHousePhotoCamBtn');
   const CAM_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;flex:0 0 auto"><path d="M4 8h2.5l1.7-2.5h7.6L17.5 8H20a1.5 1.5 0 0 1 1.5 1.5V18a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18V9.5A1.5 1.5 0 0 1 4 8Z"/><circle cx="12" cy="13.5" r="3.3"/><circle cx="17.4" cy="10.6" r=".6" fill="currentColor" stroke="none"/></svg>';
-  function labels(){document.getElementById('cngHousePhotoTitle').textContent=tr('House / door photo (optional)','صورة الباب / المنزل (اختياري)');document.getElementById('cngHousePhotoSub').textContent=tr('So the driver finds your door easily.','ليجد السائق بابك بسهولة.');btn.innerHTML=CAM_SVG+' '+tr('Add a photo of your door','أضف صورة لبابك');var _rb=document.getElementById('cngHousePhotoRemove');_rb.textContent='✕';_rb.title=tr('Remove photo','إزالة الصورة');}
+  const IMG_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;flex:0 0 auto"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M3 17l5-4 4 3 4-3 5 4"/></svg>';
+  function labels(){document.getElementById('cngHousePhotoTitle').textContent=tr('House / door photo (optional)','صورة الباب / المنزل (اختياري)');document.getElementById('cngHousePhotoSub').textContent=tr('So the driver finds your door easily.','ليجد السائق بابك بسهولة.');btn.innerHTML=IMG_SVG+' '+tr('Choose from gallery','اختر من المعرض');camBtn.innerHTML=CAM_SVG+' '+tr('Take a photo','التقط صورة');var _rb=document.getElementById('cngHousePhotoRemove');_rb.textContent='✕';_rb.title=tr('Remove photo','إزالة الصورة');}
   function optimize(file){
     return new Promise((resolve)=>{
       if(!file||!String(file.type||'').startsWith('image/'))return resolve(file);
@@ -4388,17 +4406,20 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
     try{status.textContent=tr('Uploading photo…','جاري رفع الصورة…');const u=await upload(pendingFile);window.cngHousePhotoUrl=u;status.textContent=tr('Photo uploaded.','تم رفع الصورة.');return u;}
     catch(e){status.textContent=tr('Photo could not be uploaded — the order will go without it.','تعذّر رفع الصورة — سيتم إرسال الطلب بدونها.');return '';}
   };
-  btn.onclick=()=>input.click();
-  input.addEventListener('change',async ()=>{
-    const f=input.files&&input.files[0];if(!f)return;
+  async function handlePhotoFile(f){
+    if(!f)return;
     pendingFile=f;window.cngHousePhotoUrl='';
     prev.src=URL.createObjectURL(f);wrap.hidden=false;
     var _nm=document.getElementById('cngHousePhotoName'),_sz=document.getElementById('cngHousePhotoSize');
     if(_nm)_nm.textContent=f.name||tr('Photo','صورة');
     if(_sz)_sz.textContent=(f.size>=1048576?(f.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(f.size/1024))+' KB')+' · '+tr('Added','تمت الإضافة');
     await window.cngEnsureHousePhotoUploaded();
-  });
-  document.getElementById('cngHousePhotoRemove').onclick=()=>{pendingFile=null;window.cngHousePhotoUrl='';input.value='';wrap.hidden=true;status.textContent='';try{const _sv=(typeof window.cngReadSavedLocation==='function')?window.cngReadSavedLocation():null;if(_sv&&_sv.photoUrl){delete _sv.photoUrl;try{localStorage.setItem('cng_saved_location',JSON.stringify(_sv));}catch(e){}try{if(typeof window.cngRenderSavedLocation==='function')window.cngRenderSavedLocation();}catch(e){}}}catch(e){}};
+  }
+  btn.onclick=()=>input.click();
+  camBtn.onclick=()=>camInput.click();
+  input.addEventListener('change',()=>{const f=input.files&&input.files[0];if(f)handlePhotoFile(f);});
+  camInput.addEventListener('change',()=>{const f=camInput.files&&camInput.files[0];if(f)handlePhotoFile(f);});
+  document.getElementById('cngHousePhotoRemove').onclick=()=>{pendingFile=null;window.cngHousePhotoUrl='';input.value='';camInput.value='';wrap.hidden=true;status.textContent='';try{const _sv=(typeof window.cngReadSavedLocation==='function')?window.cngReadSavedLocation():null;if(_sv&&_sv.photoUrl){delete _sv.photoUrl;try{localStorage.setItem('cng_saved_location',JSON.stringify(_sv));}catch(e){}try{if(typeof window.cngRenderSavedLocation==='function')window.cngRenderSavedLocation();}catch(e){}}}catch(e){}};
   labels();
   const _oldT=applyTranslations;applyTranslations=function(){const v=_oldT.apply(this,arguments);try{labels();}catch(e){}return v;};
 })();
@@ -5159,8 +5180,8 @@ html[dir="rtl"] .header .header-actions .live-clock{right:auto!important;left:24
 /* FIX 14 — house/door photo: the section box was sharp-cornered; round it like the
    other cards, and make the photo button + camera icon smart and clean. */
 .co-house-photo{border-radius:14px!important;overflow:hidden!important;}
-#cngHousePhotoBtn{border-radius:12px!important;background:rgba(255,255,255,.92)!important;border:1px solid #e6d9dc!important;color:#783344!important;font-weight:800!important;padding:10px 14px!important;display:inline-flex!important;align-items:center!important;gap:8px!important;}
-#cngHousePhotoBtn svg{width:20px!important;height:20px!important;flex:0 0 auto!important;}
+#cngHousePhotoBtn,#cngHousePhotoCamBtn{flex:1!important;justify-content:center!important;border-radius:12px!important;background:rgba(255,255,255,.92)!important;border:1px solid #e6d9dc!important;color:#783344!important;font-weight:800!important;padding:10px 14px!important;display:inline-flex!important;align-items:center!important;gap:8px!important;}
+#cngHousePhotoBtn svg,#cngHousePhotoCamBtn svg{width:20px!important;height:20px!important;flex:0 0 auto!important;}
 
 /* FIX 15 — home "Items for you" swipe row + cart trash icon. */
 .cng-home-recs{margin:12px 14px 4px;background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(255,255,255,.55));-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);border:1px solid rgba(255,255,255,.65);border-radius:22px;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 10px 26px rgba(72,48,40,.08);}
@@ -5729,7 +5750,9 @@ html[dir="rtl"] .header .header-actions .live-clock{right:auto!important;left:24
 .bottom-nav .nav-item:nth-child(1) i,.bottom-nav .nav-item:nth-child(3) i{width:42px!important;height:42px!important;background:transparent!important;border:none!important;box-shadow:none!important;font-size:24px!important;color:#3f4750!important;}
 .bottom-nav .nav-item:nth-child(1).active i,.bottom-nav .nav-item:nth-child(3).active i{color:#783344!important;box-shadow:none!important;}
 .bottom-nav .nav-item.active:not(#cngNavHome){background:transparent!important;box-shadow:none!important;}
-</style>
+
+.bottom-nav .nav-item.active:not(#cngNavHome) i{color:#783344!important;}
+html .bottom-nav .nav-item.active:not(#cngNavHome) i{color:#783344!important;}</style>
 <script>/* FIX BATCH 18B — cart-shake baseline: the count the badge shows on load, so the first real add shakes. */window.__cngLastCartCount=0;try{var _sv=localStorage.getItem('cng_pending_cart_v1');if(_sv){var _d=JSON.parse(_sv);if(Array.isArray(_d))window.__cngLastCartCount=_d.reduce(function(n,i){return n+(Number(i.qty)||0);},0);}}catch(e){}</script>
 </body>
 </html>
