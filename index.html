@@ -5836,6 +5836,12 @@ html .bottom-nav .nav-item.active:not(#cngNavHome) i{color:#783344!important;}</
 .co-methods label.cng-delivery-off{opacity:.45!important;}
 #cngDeliveryOffNote{font-size:11px;color:#b3261e;line-height:1.6;margin:8px 0 0;}
 </style>
+<style id="cng-v18m">
+/* FIX BATCH 18M — (1) @keyframes shake was never defined, so the Order Ready bell (.ready-bell, animation:shake) never moved in ANY browser. (2) Belt-and-braces nav fix: force Cart + Profile buttons and their icons fully transparent (no white box, no border, no shadow) with the same :not(#cngNavHome) ID-specificity pattern, placed last so it wins every tie. */
+@keyframes shake{0%{transform:rotate(-8deg)}100%{transform:rotate(8deg)}}
+.bottom-nav .nav-item:not(#cngNavHome){background:transparent!important;background-image:none!important;border:none!important;box-shadow:none!important;}
+.bottom-nav .nav-item:not(#cngNavHome) i{background:transparent!important;background-image:none!important;border:none!important;box-shadow:none!important;}
+</style>
 </body>
 </html>
 
