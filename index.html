@@ -4295,13 +4295,32 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
      }catch(e){}
      return i.name;
    }
-   const items=(o.items||[]).map(function(i){return i.qty+' × '+englishItemName(i)+(i.flavour&&typeof window.cngFlavourNameEn==='function'?' — '+window.cngFlavourNameEn(i.flavour):'')+(i.size&&typeof window.cngSizeNameEn==='function'?' — '+window.cngSizeNameEn(i.size):'');}).join('\n');
+   /* FIX BATCH 18A — redesigned WhatsApp order message (his 2026-12-05 design,
+      Sample 1 reordered): header, then CUSTOMER details, then order number +
+      time, then numbered items WITH per-line prices, then the bill ending in
+      the bold Total, then payment, and the house photo link LAST. Still
+      ALWAYS ENGLISH (batch 7.5 rule). */
    const pay=o.paymentMethod==='Card'?'Card':'Cash';
    const cn=o.paymentMethod==='Cash'&&o.cashNote?' ('+cashNoteLabel(o.cashNote)+')':'';
    var tm=o.time||'';
    try{ if(!tm) tm=new Date(Number(o.timestamp)||Number(o.id)).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); }catch(e){ tm=String(o.time||''); }
-   var _ms=(o.subtotal!==undefined&&o.subtotal!==null)?Number(o.subtotal):Number(o.total||0);var _md=Number(o.discountAmount||0);var _ml=Number(o.deliveryCharge||0);var _mb='Subtotal: '+_ms.toFixed(2)+' SAR\n'+(_md>0?'Discount: -'+_md.toFixed(2)+' SAR\n':'')+(o.fulfillment==='delivery'?('Delivery: '+(_ml>0?_ml.toFixed(2)+' SAR':'FREE')+'\n'):'')+'Total: '+Number(o.total||0).toFixed(2)+' SAR\n';
-   return 'Cup And Go order'+'\n#'+o.id+'\n'+items+'\n'+_mb+'Name: '+(o.customerName||'')+'\n'+'Mobile: '+(o.customerPhone||'')+'\n'+(o.fulfillment==='delivery'?'Delivery'+'\n'+(o.deliveryAddress||'')+'\n'+mapURL(o.deliveryLocation):'Pickup at shop')+(o.housePhotoUrl?'\n\uD83D\uDCF7 House photo: '+o.housePhotoUrl:'')+'\n'+'Payment: '+pay+cn+'\n'+'Time: '+tm;
+   var _ms=(o.subtotal!==undefined&&o.subtotal!==null)?Number(o.subtotal):Number(o.total||0);var _md=Number(o.discountAmount||0);var _ml=Number(o.deliveryCharge||0);
+   var _pct=(_ms>0&&_md>0)?Math.round(_md/_ms*100):0;
+   var _isDel=o.fulfillment==='delivery';
+   var _cust='*👤 Customer*\nName: '+(o.customerName||'')+'\nMobile: '+(o.customerPhone||'')+'\n'+(_isDel?('🚚 Delivery — '+(o.deliveryAddress||'')):'🏪 Pickup at shop');
+   var _loc=_isDel?mapURL(o.deliveryLocation):'';
+   if(_loc)_cust+='\n📍 '+_loc;
+   var _items=(o.items||[]).map(function(i,idx){
+     var _lp=(Number(i.price||0)*Number(i.qty||1)).toFixed(2);
+     var _fl=(i.flavour&&typeof window.cngFlavourNameEn==='function')?window.cngFlavourNameEn(i.flavour):'';
+     var _sz=(i.size&&typeof window.cngSizeNameEn==='function')?window.cngSizeNameEn(i.size):'';
+     var _s=(idx+1)+'. '+englishItemName(i)+(_sz?' ('+_sz+')':'')+' × '+Number(i.qty||1)+' — '+_lp+' SAR';
+     if(_fl)_s+='\n   ↳ '+_fl;
+     return _s;
+   }).join('\n');
+   var _bill='*💰 Bill*\nSubtotal: '+_ms.toFixed(2)+' SAR\n'+(_md>0?('Discount'+(_pct?' ('+_pct+'%)':'')+': -'+_md.toFixed(2)+' SAR\n'):'')+(_isDel?('Delivery: '+(_ml>0?_ml.toFixed(2)+' SAR':'FREE')+'\n'):'')+'*Total: '+Number(o.total||0).toFixed(2)+' SAR*\nPayment: '+pay+cn;
+   var _photo=o.housePhotoUrl?('\n\n📷 House photo: '+o.housePhotoUrl):'';
+   return '*☕ Cup And Go — New Order*\n━━━━━━━━━━━━━━\n'+_cust+'\n\n*Order #'+o.id+'*\n🕙 '+tm+'\n\n*📦 Items*\n'+_items+'\n\n'+_bill+_photo;
  }
  function openWhatsAppOrder(o){const s=window.__latestCustomerSettings||{};const p=phone(s.shopWhatsApp||s.ownerPhone);if(!p){showToast(isArabic?'لم يضف المتجر رقم واتساب بعد':'The shop has not added its WhatsApp number yet');return false;}window.open('https://wa.me/'+p+'?text='+encodeURIComponent(message(o)),'_blank','noopener');return true;}
  window.cngOpenWhatsAppOrder=openWhatsAppOrder;
