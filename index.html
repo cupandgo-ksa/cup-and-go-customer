@@ -1691,8 +1691,9 @@ const db={ref:cngCustomerRef};
 
         // NOTIFS
         function addNotification(msg) { myNotifications.unshift({ text: msg, time: new Date().toLocaleTimeString(), read: false }); if(myNotifications.length > 10) myNotifications.pop(); localStorage.setItem('cng_notifs', JSON.stringify(myNotifications)); updateNotifBadge(); cngRingBell(); }
-        function cngRingBell(){ var b=document.getElementById('cngNotifBtn'); if(!b) return; b.classList.remove('cng-bell-ring'); void b.offsetWidth; b.classList.add('cng-bell-ring'); setTimeout(function(){ b.classList.remove('cng-bell-ring'); },1200); }
-        function updateNotifBadge() { let unread = myNotifications.filter(n => !n.read).length; let badge = document.getElementById('notifBadge'); if(unread > 0) { badge.style.display = 'block'; badge.innerText = unread; } else badge.style.display = 'none'; }
+        /* FIX BATCH 18B — the bell keeps shaking WHILE unread messages remain (his call): the 1200ms stop is gone; updateNotifBadge() drops the class the moment the count hits 0. */
+        function cngRingBell(){ var b=document.getElementById('cngNotifBtn'); if(!b) return; b.classList.remove('cng-bell-ring'); void b.offsetWidth; b.classList.add('cng-bell-ring'); }
+        function updateNotifBadge() { let unread = myNotifications.filter(n => !n.read).length; let badge = document.getElementById('notifBadge'); if(unread > 0) { badge.style.display = 'block'; badge.innerText = unread; } else badge.style.display = 'none'; var _bb=document.getElementById('cngNotifBtn'); if(_bb){ if(unread>0)_bb.classList.add('cng-bell-ring'); else _bb.classList.remove('cng-bell-ring'); } }
         function renderNotifs() { let area = document.getElementById('notifArea'); if(myNotifications.length === 0) { area.innerHTML = `<p style="color:var(--muted);text-align:center;">${isArabic?'لا توجد إشعارات حالياً':'No notifications yet'}</p>`; return; } area.innerHTML = ''; myNotifications.forEach(n => { area.innerHTML += `<div style="padding:12px; border-bottom:1px dashed var(--glass-border-light);"><div style="display:flex;justify-content:space-between;"><span>${n.text}</span></div><span style="font-size:10px;color:var(--muted); margin-top:5px; display:block;">${n.time}</span></div>`; n.read = true; }); localStorage.setItem('cng_notifs', JSON.stringify(myNotifications)); updateNotifBadge(); }
 
         // FIREBASE
@@ -1976,7 +1977,7 @@ if(!menuProducts.length&&!window.cngProductsLoaded){grid.innerHTML=Array.from({l
         window.changeSheetQty = function(change) { sheetQtyVal += change; if(sheetQtyVal < 1) sheetQtyVal = 1; document.getElementById('sheetQty').innerText = sheetQtyVal; document.getElementById('sheetTotalPrice').innerText = (currentItem.price * sheetQtyVal).toFixed(2); }
         window.toggleTag = function(btn) { btn.classList.toggle('selected'); }
         window.confirmAddToCart = function() { let tags = Array.from(document.querySelectorAll('.tag-btn.selected')).map(b => b.innerText).join(', '); let note = document.getElementById('sheetSpecialNote').value.trim(); let customText = [tags, note].filter(Boolean).join(' | '); let existing = cart.find(c => c.id === currentItem.id && c.note === customText); if(existing) existing.qty += sheetQtyVal; else cart.push({ ...currentItem, qty: sheetQtyVal, note: customText }); updateCartBadge(); closeItemSheet(); showToast(isArabic ? "تمت الإضافة" : "Added"); }
-        function updateCartBadge() { let b = document.getElementById('cartNavBadge'); let totalQty = cart.reduce((s, c) => s + c.qty, 0); if(totalQty > 0) { b.style.display = 'block'; b.innerText = totalQty; } else b.style.display = 'none'; if(document.getElementById('tab-cart').classList.contains('active')) renderCartTab(); }
+        function updateCartBadge() { let b = document.getElementById('cartNavBadge'); let totalQty = cart.reduce((s, c) => s + c.qty, 0); if(totalQty > 0) { b.style.display = 'block'; b.innerText = totalQty; } else b.style.display = 'none'; /* FIX BATCH 18B — cart button shakes when something is ADDED (count went up, not on the cart tab): the customer notices and taps in to check the order. */ try{ var _prev=(typeof window.__cngLastCartCount==='number')?window.__cngLastCartCount:-1; if(_prev>=0&&totalQty>_prev&&!document.getElementById('tab-cart').classList.contains('active')){ var _cb=document.querySelector('.bottom-nav .nav-item[data-tab="cart"]'); if(_cb){ _cb.classList.remove('cng-cart-shake'); void _cb.offsetWidth; _cb.classList.add('cng-cart-shake'); setTimeout(function(){ _cb.classList.remove('cng-cart-shake'); },1000); } } window.__cngLastCartCount=totalQty; }catch(e){} if(document.getElementById('tab-cart').classList.contains('active')) renderCartTab(); }
 
         // CART & CHECKOUT
         function cngCartItemName(c){
@@ -4136,14 +4137,16 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
 </script>
 <!-- Account sign-in removed: customers order as guests via WhatsApp (no login). A silent per-device guest identity is provisioned in the main script so Firebase accepts the order. -->
 <style id="cng-customer-simple-checkout">
-.qr-section{display:none!important}#coCartShortcut{position:fixed;bottom:calc(100px + env(safe-area-inset-bottom));left:18px;right:18px;z-index:999;border:0;border-radius:17px;padding:15px 18px;background:#783344;color:#fff;display:flex;justify-content:space-between;align-items:center;font-family:inherit;font-size:13px;font-weight:800;box-shadow:0 10px 28px #78334430}#coCartShortcut[hidden]{display:none!important}.co-my-orders{margin:14px 18px;padding:17px;border:1px solid #e9e4e2;border-radius:20px;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:14px}.co-my-orders button{border:0;padding:11px 16px;border-radius:12px;background:#f5edf0;color:#783344;font-family:inherit;font-weight:800}.co-my-orders b{display:block;font-size:14px;color:#202532}.co-my-orders small{display:block;font-size:11px;color:#7c8290;margin-top:5px}.co-payment-note{font-size:11px;line-height:1.7;color:#737b88;margin-top:10px}.co-checkout-status{font-size:12px;line-height:1.7;padding:10px 12px;border-radius:12px;background:#f7f2f4;color:#783344;margin-bottom:12px}#cngAccount .cng-account-card{border-radius:26px;box-shadow:0 18px 70px #17192122}#cngAccount button[type=submit]{background:#783344!important}.btn-confirm-add{min-height:48px}#custName,#custPhone{font-size:16px!important}
+.qr-section{display:none!important}.co-my-orders{margin:14px 18px;padding:17px;border:1px solid #e9e4e2;border-radius:20px;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:14px}.co-my-orders button{border:0;padding:11px 16px;border-radius:12px;background:#f5edf0;color:#783344;font-family:inherit;font-weight:800}.co-my-orders b{display:block;font-size:14px;color:#202532}.co-my-orders small{display:block;font-size:11px;color:#7c8290;margin-top:5px}.co-payment-note{font-size:11px;line-height:1.7;color:#737b88;margin-top:10px}.co-checkout-status{font-size:12px;line-height:1.7;padding:10px 12px;border-radius:12px;background:#f7f2f4;color:#783344;margin-bottom:12px}#cngAccount .cng-account-card{border-radius:26px;box-shadow:0 18px 70px #17192122}#cngAccount button[type=submit]{background:#783344!important}.btn-confirm-add{min-height:48px}#custName,#custPhone{font-size:16px!important}
 </style>
 <script id="cng-customer-simple-order-app">
 (function(){
  const tr=(en,ar)=>isArabic?ar:en;
- const shortcut=document.createElement('button');shortcut.id='coCartShortcut';shortcut.type='button';shortcut.hidden=true;document.body.appendChild(shortcut);shortcut.onclick=()=>switchTab('cart',document.querySelector('.bottom-nav [data-tab="cart"]'));
+ /* FIX BATCH 18B — the long maroon View-cart bar is REMOVED (his call): the
+    bottom-nav Cart button shakes on add instead, and the last menu row's Add
+    buttons are never covered again. */
  const note=document.createElement('div');note.className='co-payment-note';document.getElementById('cngPaymentCard').appendChild(note);
- function refresh(){const count=cart.reduce((n,i)=>n+Number(i.qty||0),0),sum=cart.reduce((n,i)=>n+Number(i.qty||0)*Number(i.price||0),0),inCart=document.getElementById('tab-cart').classList.contains('active');shortcut.hidden=!count||inCart;var _o2=(typeof window.cngComputeOffer==='function')?window.cngComputeOffer(sum,(typeof window.cngCurrentFulfillment==='function')?window.cngCurrentFulfillment():'pickup'):{total:sum};shortcut.innerHTML='<span>'+tr('View cart','عرض السلة')+' · '+count+'</span><span>'+_o2.total.toFixed(2)+' ﷼</span>';note.textContent=tr('Pay at the shop when collecting your order. Choosing Card does not make an online payment.','الدفع في المتجر عند استلام طلبك. اختيار البطاقة لا يعني الدفع الإلكتروني.');}
+ function refresh(){note.textContent=tr('Pay at the shop when collecting your order. Choosing Card does not make an online payment.','الدفع في المتجر عند استلام طلبك. اختيار البطاقة لا يعني الدفع الإلكتروني.');}
  const oldBadge=updateCartBadge;updateCartBadge=function(){oldBadge();refresh();};const oldSwitch=window.switchTab;window.switchTab=function(...args){const r=oldSwitch.apply(this,args);refresh();return r;};const oldLang=window.toggleLanguage;if(oldLang)window.toggleLanguage=function(...args){const r=oldLang.apply(this,args);refresh();try{if(typeof language==='function')language();}catch(e){}try{if(document.getElementById('tab-cart').classList.contains('active')&&typeof window.renderCartTab==='function')window.renderCartTab();}catch(e){}return r;};
  window.cngNotifyOrderPush=async key=>{let endpoint='';try{endpoint=(await cngCustomerRawDb.ref('/publicSettings/pushEndpoint').once('value')).val()||'';if(!endpoint)return;const u=new URL(endpoint);if(u.protocol!=='https:')return;const user=firebase.auth().currentUser;if(!user)return;const token=await user.getIdToken();const response=await fetch(endpoint.replace(/\/$/,'')+'/notify',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({orderKey:key})});if(!response.ok)console.warn('Order saved; optional push delivery failed.');}catch(e){console.warn('Order saved; optional push delivery unavailable.');}};
  const saved=localStorage.getItem('cng_pending_cart_v1');if(saved){try{const data=JSON.parse(saved);if(Array.isArray(data)&&data.length<=100&&!cart.length){cart=data.filter(i=>i&&Number(i.qty)>0&&Number(i.qty)<=99&&Number(i.price)>=0);updateCartBadge();}}catch(e){}}
@@ -4338,21 +4341,24 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
 </script>
 <script id="cng-house-photo">
 /* FIX BATCH 13.I — optional house/door photo at checkout. The photo is
-   compressed client-side, uploaded to the project's ImgBB host (the same key
-   the admin uses for product photos), and its URL rides with the order: in
+   compressed client-side and uploaded, and its URL rides with the order: in
    the WhatsApp message and on the order record (the admin shows a thumbnail).
-   Optional — never required to order. */
+   Optional — never required to order.
+   FIX BATCH 18B — the ImgBB key was DEAD (ImgBB: "Invalid API v1 key", proven
+   2026-12-05: both the customer key and the admin key fail), so NO photo ever
+   uploaded. Uploads now go to the shop's own Cloudinary (unsigned preset, no
+   secret in the file). Preview is a compact row (thumb + name + size), never
+   a full photo. */
 (function(){
   const tr=(en,ar)=>isArabic?ar:en;
-  const IMGBB_KEY='e9aa5aa5e04b3bf9c8df7a25dc1e1a5';
   let pendingFile=null;
   window.cngHousePhotoUrl='';
   const sec=document.createElement('section');sec.className='co-house-photo';sec.id='cngHousePhotoSec';
-  sec.innerHTML='<h4 id="cngHousePhotoTitle"></h4><p class="co-location-status" id="cngHousePhotoSub"></p><input type="file" id="cngHousePhotoInput" accept="image/*" hidden><button type="button" id="cngHousePhotoBtn"></button><div id="cngHousePhotoPrevWrap" hidden style="margin-top:10px"><img id="cngHousePhotoPrev" alt="" style="width:100%;max-width:220px;border-radius:12px;display:block"><button type="button" id="cngHousePhotoRemove" style="margin-top:8px"></button></div><p class="co-location-status" id="cngHousePhotoStatus" role="status"></p>';
+  sec.innerHTML='<h4 id="cngHousePhotoTitle"></h4><p class="co-location-status" id="cngHousePhotoSub"></p><input type="file" id="cngHousePhotoInput" accept="image/*" hidden><button type="button" id="cngHousePhotoBtn"></button><div id="cngHousePhotoPrevWrap" hidden style="margin-top:10px"><div style="display:flex;align-items:center;gap:10px"><img id="cngHousePhotoPrev" alt="" style="width:54px;height:54px;object-fit:cover;border-radius:12px;flex:0 0 auto;display:block"><div style="min-width:0;flex:1"><div id="cngHousePhotoName" style="font-size:12px;font-weight:800;color:#202532;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div><div id="cngHousePhotoSize" style="font-size:10px;color:#7c8290;margin-top:2px"></div></div><button type="button" id="cngHousePhotoRemove" style="flex:0 0 auto;width:30px;height:30px;border-radius:10px;border:0;background:#f5edf0;color:#783344;font-weight:900">✕</button></div></div><p class="co-location-status" id="cngHousePhotoStatus" role="status"></p>';
   const host=document.querySelector('.co-delivery');if(host&&host.parentNode)host.parentNode.insertBefore(sec,host.nextSibling);
   const input=document.getElementById('cngHousePhotoInput'),btn=document.getElementById('cngHousePhotoBtn'),prev=document.getElementById('cngHousePhotoPrev'),wrap=document.getElementById('cngHousePhotoPrevWrap'),status=document.getElementById('cngHousePhotoStatus');
   const CAM_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;flex:0 0 auto"><path d="M4 8h2.5l1.7-2.5h7.6L17.5 8H20a1.5 1.5 0 0 1 1.5 1.5V18a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18V9.5A1.5 1.5 0 0 1 4 8Z"/><circle cx="12" cy="13.5" r="3.3"/><circle cx="17.4" cy="10.6" r=".6" fill="currentColor" stroke="none"/></svg>';
-  function labels(){document.getElementById('cngHousePhotoTitle').textContent=tr('House / door photo (optional)','صورة الباب / المنزل (اختياري)');document.getElementById('cngHousePhotoSub').textContent=tr('So the driver finds your door easily.','ليجد السائق بابك بسهولة.');btn.innerHTML=CAM_SVG+' '+tr('Add a photo of your door','أضف صورة لبابك');document.getElementById('cngHousePhotoRemove').textContent=tr('Remove photo','إزالة الصورة');}
+  function labels(){document.getElementById('cngHousePhotoTitle').textContent=tr('House / door photo (optional)','صورة الباب / المنزل (اختياري)');document.getElementById('cngHousePhotoSub').textContent=tr('So the driver finds your door easily.','ليجد السائق بابك بسهولة.');btn.innerHTML=CAM_SVG+' '+tr('Add a photo of your door','أضف صورة لبابك');var _rb=document.getElementById('cngHousePhotoRemove');_rb.textContent='✕';_rb.title=tr('Remove photo','إزالة الصورة');}
   function optimize(file){
     return new Promise((resolve)=>{
       if(!file||!String(file.type||'').startsWith('image/'))return resolve(file);
@@ -4369,11 +4375,11 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   }
   async function upload(file){
     const up=await optimize(file);
-    const form=new FormData();form.append('image',up,up.name||'house-photo.jpg');
-    const res=await fetch('https://api.imgbb.com/1/upload?key='+encodeURIComponent(IMGBB_KEY),{method:'POST',body:form});
+    const form=new FormData();form.append('file',up,up.name||'house-photo.jpg');form.append('upload_preset','mr-electric-shop');
+    const res=await fetch('https://api.cloudinary.com/v1_1/zrqabfjb/image/upload',{method:'POST',body:form});
     const result=await res.json().catch(()=>null);
-    const url=result&&result.data&&(result.data.image&&result.data.image.url||result.data.url||result.data.display_url)||'';
-    if(!res.ok||!result||!result.success||!url)throw new Error('Upload failed');
+    const url=result&&result.secure_url||'';
+    if(!res.ok||!url)throw new Error('Upload failed');
     return url;
   }
   window.cngEnsureHousePhotoUploaded=async function(){
@@ -4387,6 +4393,9 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
     const f=input.files&&input.files[0];if(!f)return;
     pendingFile=f;window.cngHousePhotoUrl='';
     prev.src=URL.createObjectURL(f);wrap.hidden=false;
+    var _nm=document.getElementById('cngHousePhotoName'),_sz=document.getElementById('cngHousePhotoSize');
+    if(_nm)_nm.textContent=f.name||tr('Photo','صورة');
+    if(_sz)_sz.textContent=(f.size>=1048576?(f.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(f.size/1024))+' KB')+' · '+tr('Added','تمت الإضافة');
     await window.cngEnsureHousePhotoUploaded();
   });
   document.getElementById('cngHousePhotoRemove').onclick=()=>{pendingFile=null;window.cngHousePhotoUrl='';input.value='';wrap.hidden=true;status.textContent='';try{const _sv=(typeof window.cngReadSavedLocation==='function')?window.cngReadSavedLocation():null;if(_sv&&_sv.photoUrl){delete _sv.photoUrl;try{localStorage.setItem('cng_saved_location',JSON.stringify(_sv));}catch(e){}try{if(typeof window.cngRenderSavedLocation==='function')window.cngRenderSavedLocation();}catch(e){}}}catch(e){}};
@@ -4919,7 +4928,7 @@ html,body{background-color:#fff!important;background-image:repeating-linear-grad
 #langBtn{width:auto!important;min-width:44px!important;max-width:none!important;padding:0 8px!important;font-size:13px!important;font-weight:800!important;flex:0 0 auto!important}
 /* Bell ring animation when a new notification arrives. */
 @keyframes cngBellRing{0%,100%{transform:rotate(0deg)}12%{transform:rotate(16deg)}24%{transform:rotate(-13deg)}36%{transform:rotate(10deg)}48%{transform:rotate(-7deg)}60%{transform:rotate(5deg)}72%{transform:rotate(-2deg)}84%{transform:rotate(0deg)}}
-#cngNotifBtn.cng-bell-ring{animation:cngBellRing .9s ease}
+#cngNotifBtn.cng-bell-ring{animation:cngBellRing 2.4s ease infinite}
 /* 3. BOTTOM NAV — solid dark maroon bar, clearly visible on white; light labels; gold active; big round orange centre Home. */
 .bottom-nav{display:flex!important;align-items:center!important;justify-content:space-between!important;height:80px!important;padding:8px 16px calc(8px + env(safe-area-inset-bottom))!important;background:rgba(42,15,22,.78)!important;-webkit-backdrop-filter:blur(22px) saturate(1.2)!important;backdrop-filter:blur(22px) saturate(1.2)!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:24px!important;box-shadow:0 12px 30px rgba(42,15,22,.35)!important}
 .bottom-nav .nav-item{flex:1 1 0!important;width:auto!important;min-width:0!important;position:relative!important;color:#e9dcc8!important}
@@ -5032,17 +5041,8 @@ body{padding-top:var(--cng-fixed-header-h)!important}
 [dir="rtl"] .welcome-toast{direction:rtl!important;text-align:center!important;}
 [dir="ltr"] .welcome-toast{direction:ltr!important;text-align:center!important;}
 .welcome-toast{left:50%!important;transform:translateX(-50%)!important;max-width:calc(100vw - 32px)!important;text-align:center!important;}
-[dir="rtl"] #coCartShortcut{direction:rtl!important;}
-[dir="ltr"] #coCartShortcut{direction:ltr!important;}
 
 /* ===== FIX BATCH 5.5 — cart bar: FIXED stable size, never grows ===== */
-/* Root cause: #coCartShortcut had no height and its two spans could wrap, so as items were
-   added (longer count/total text, esp. in Arabic) the bar stretched taller. Fixed height +
-   single-line ellipsis keeps it identical for 1 item or 10. */
-#coCartShortcut{height:52px!important;min-height:52px!important;max-height:52px!important;overflow:hidden!important;}
-#coCartShortcut span{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;}
-#coCartShortcut span:first-child{flex:1 1 auto!important;text-align:start!important;}
-#coCartShortcut span:last-child{flex:0 0 auto!important;text-align:end!important;}
 /* Bottom-nav cart count badge: fixed pill size so a 2-digit count cannot stretch it. */
 .cart-nav-badge{height:16px!important;min-width:16px!important;line-height:12px!important;text-align:center!important;box-sizing:border-box!important;}
 
@@ -5136,8 +5136,6 @@ html[dir="rtl"] .header .header-actions .live-clock{right:auto!important;left:24
 /* FIX BATCH 13.B — glassy everywhere. The cart/total bar was the last solid
    maroon bar; the remaining solid card surfaces become frosted glass. Text
    stays fully legible: dark text on light glass, light text on dark glass. */
-#coCartShortcut{background:rgba(120,51,68,.82)!important;-webkit-backdrop-filter:blur(22px) saturate(1.3)!important;backdrop-filter:blur(22px) saturate(1.3)!important;border:1px solid rgba(255,255,255,.28)!important;box-shadow:0 10px 28px rgba(60,10,25,.35)!important;color:#fff8ec!important;}
-#coCartShortcut span{color:#fff8ec!important;}
 .modal-box{background:rgba(255,255,255,.86)!important;-webkit-backdrop-filter:blur(20px) saturate(1.25)!important;backdrop-filter:blur(20px) saturate(1.25)!important;}
 .profile-hero-card,.profile-card-main,.profile-about-mini,.cart-total-summary,.co-delivery,.co-house-photo,.cng-saved-location-card{background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(255,255,255,.55))!important;-webkit-backdrop-filter:blur(18px) saturate(1.3)!important;backdrop-filter:blur(18px) saturate(1.3)!important;border:1px solid rgba(255,255,255,.65)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 10px 26px rgba(72,48,40,.08)!important;}
 /* FIX 13.H — the location button must be unmistakable: full-width, big pin. */
@@ -5700,6 +5698,29 @@ html[dir="rtl"] .header .header-actions .live-clock{right:auto!important;left:24
       };
     })();
     </script>
+<style id="cng-v18-bottom-nav">
+/* ===== FIX BATCH 18B — unique glassy bottom nav: Home is the raised hero ===== */
+.bottom-nav{background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(255,251,247,.97))!important;border:1px solid rgba(120,51,68,.14)!important;box-shadow:0 18px 42px rgba(18,26,43,.16),inset 0 1px 0 rgba(255,255,255,.95)!important;}
+/* Account is no longer the raised one (v16 raised nth-child 3); back to normal */
+.bottom-nav .nav-item:nth-child(3){top:auto!important;}
+.bottom-nav .nav-item:nth-child(3) i{width:36px!important;height:36px!important;border-radius:13px!important;font-size:18px!important;}
+/* Cart + Account: white glass chips, maroon icons (shop colours, not purple/orange) */
+.bottom-nav .nav-item:nth-child(1) i{background:linear-gradient(145deg,#ffffff,#f6f1f2)!important;color:#783344!important;box-shadow:0 8px 20px rgba(120,51,68,.14)!important;}
+.bottom-nav .nav-item:nth-child(3) i{background:linear-gradient(145deg,#ffffff,#f6f1f2)!important;color:#783344!important;box-shadow:0 8px 20px rgba(120,51,68,.14)!important;}
+/* Home hero: the BUTTON is the raised circle (the live design already makes #cngNavHome a 60px circle with a transparent icon — restyle it in shop maroon-gold, not orange) */
+#cngNavHome{flex:0 0 60px!important;width:60px!important;height:60px!important;min-width:60px!important;max-width:60px!important;min-height:60px!important;max-height:60px!important;border-radius:50%!important;background:linear-gradient(145deg,#9a4356,#783344 55%,#c9a24a)!important;border:3px solid #fff!important;box-shadow:0 12px 26px rgba(120,51,68,.45),0 0 0 1px rgba(229,193,88,.4)!important;transform:translateY(-10px)!important;}
+#cngNavHome.active{background:linear-gradient(145deg,#a84d60,#783344 55%,#d4af5a)!important;box-shadow:0 0 0 5px rgba(229,193,88,.18),0 14px 30px rgba(120,51,68,.5)!important;}
+#cngNavHome i{background:transparent!important;color:#fff!important;font-size:26px!important;}
+/* Active tab: soft maroon tint instead of grey */
+.nav-item.active{background:#f7ecee!important;color:#783344!important;box-shadow:inset 0 0 0 1px #f0dde1!important;}
+.bottom-nav .nav-item:nth-child(1).active i{box-shadow:0 0 0 5px rgba(120,51,68,.06),0 10px 25px rgba(120,51,68,.25)!important;}
+.bottom-nav .nav-item:nth-child(3).active i{box-shadow:0 0 0 5px rgba(120,51,68,.06),0 10px 25px rgba(120,51,68,.25)!important;}
+/* Cart shake on add */
+@keyframes cngCartShake{0%,100%{transform:translateX(0) rotate(0deg)}20%{transform:translateX(-4px) rotate(-6deg)}40%{transform:translateX(4px) rotate(5deg)}60%{transform:translateX(-3px) rotate(-3deg)}80%{transform:translateX(2px) rotate(2deg)}}
+.bottom-nav .nav-item[data-tab="cart"].cng-cart-shake{animation:cngCartShake .8s ease}
+
+</style>
+<script>/* FIX BATCH 18B — cart-shake baseline: the count the badge shows on load, so the first real add shakes. */window.__cngLastCartCount=0;try{var _sv=localStorage.getItem('cng_pending_cart_v1');if(_sv){var _d=JSON.parse(_sv);if(Array.isArray(_d))window.__cngLastCartCount=_d.reduce(function(n,i){return n+(Number(i.qty)||0);},0);}}catch(e){}</script>
 </body>
 </html>
 
