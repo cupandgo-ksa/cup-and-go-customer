@@ -82,6 +82,10 @@
     
 
     <!-- Premium Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+    <link rel="dns-prefetch" href="https://cup-and-go-pos-e0ad1-default-rtdb.firebaseio.com">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Cormorant+Garamond:wght@600&family=Great+Vibes&family=Inter:wght@400;600;700;900&family=VT323&display=swap" rel="stylesheet">
     
     <style>
@@ -124,7 +128,7 @@
         .welcome-toast.show { top: 20px; }
 
         /* 🆕 CLEAN HEADER */
-        .header { padding: 20px 15px 15px; display: flex; justify-content: space-between; align-items: flex-start; background: rgba(255,255,255,0.03); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border-bottom: 1px solid var(--glass-border); border-radius: 0 0 25px 25px; position: sticky; top: 0; z-index: 1000; box-shadow: var(--shadow); }
+        .header { padding: 20px 15px 15px; display: flex; justify-content: space-between; align-items: flex-start; background: rgba(255,255,255,0.03); -webkit-backdrop-filter: var(--glass-blur);backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border-bottom: 1px solid var(--glass-border); border-radius: 0 0 25px 25px; position: sticky; top: 0; z-index: 1000; box-shadow: var(--shadow); }
         .header-left { display: flex; align-items: center; gap: 12px; max-width: 60%; }
         .shop-logo { width: 45px; height: 45px; border-radius: 12px; border: 1.5px solid var(--glass-border-light); object-fit: cover; background: rgba(255,255,255,0.1); flex-shrink: 0; }
         .shop-title { font-size: 20px; font-weight: 900; color: var(--orange); margin: 0; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: 'Inter', sans-serif; }
@@ -133,9 +137,9 @@
         .greeting-msg { font-size: 11px; color: #fff; font-weight: 800; display: block; margin-top: 3px; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
 
         .header-actions { display: flex; gap: 8px; align-items: flex-start; flex-shrink: 0; }
-        .nav-icon-btn { background: var(--glass-bg); border: 1px solid var(--glass-border-light); color: var(--text); padding: 5px 10px; border-radius: 12px; font-size: 14px; cursor: pointer; position: relative; backdrop-filter: blur(10px); transition: 0.2s; height: 32px; display: flex; align-items: center; justify-content: center; }
+        .nav-icon-btn { background: var(--glass-bg); border: 1px solid var(--glass-border-light); color: var(--text); padding: 5px 10px; border-radius: 12px; font-size: 14px; cursor: pointer; position: relative; -webkit-backdrop-filter: blur(10px);backdrop-filter: blur(10px); transition: 0.2s; height: 32px; display: flex; align-items: center; justify-content: center; }
         .lang-container { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-        .lang-btn { background: var(--glass-bg); border: 1px solid var(--glass-border-light); color: var(--orange); padding: 5px 12px; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 11px; backdrop-filter: blur(10px); transition: 0.2s; font-family: 'Inter', sans-serif; height: 32px; display: flex; align-items: center; justify-content: center; }
+        .lang-btn { background: var(--glass-bg); border: 1px solid var(--glass-border-light); color: var(--orange); padding: 5px 12px; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 11px; -webkit-backdrop-filter: blur(10px);backdrop-filter: blur(10px); transition: 0.2s; font-family: 'Inter', sans-serif; height: 32px; display: flex; align-items: center; justify-content: center; }
         .nav-icon-btn:active, .lang-btn:active { background: rgba(255,255,255,0.2); }
         .notif-badge { position: absolute; top: -5px; right: -5px; background: #FF3B30; color: #fff; font-size: 9px; padding: 2px 5px; border-radius: 10px; font-weight: bold; border: 1px solid #fff; }
         
@@ -144,7 +148,7 @@
 
         /* SEARCH BAR */
         .search-container { padding: 20px 15px 15px; }
-        .search-box { width: 100%; background: rgba(0,0,0,0.2); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border-light); padding: 12px 20px; border-radius: 15px; color: #fff; font-size: 14px; box-sizing: border-box; outline: none; transition: 0.2s; }
+        .search-box { width: 100%; background: rgba(0,0,0,0.2); -webkit-backdrop-filter: var(--glass-blur);backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border-light); padding: 12px 20px; border-radius: 15px; color: #fff; font-size: 14px; box-sizing: border-box; outline: none; transition: 0.2s; }
         .search-box:focus { border-color: var(--orange); background: rgba(0,0,0,0.4); }
         .search-box::placeholder { color: var(--muted); }
 
@@ -156,24 +160,24 @@
         @keyframes scrollLeft { 0% { transform: translateX(100vw); } 100% { transform: translateX(-100%); } }
 
         /* AUTO SLIDER BANNER */
-        .slider-container { margin: 0 15px 20px; border-radius: 15px; overflow: hidden; position: relative; height: 160px; border: 1px solid var(--glass-border-light); box-shadow: var(--shadow); display: none; background: rgba(0,0,0,0.5); backdrop-filter: var(--glass-blur); }
+        .slider-container { margin: 0 15px 20px; border-radius: 15px; overflow: hidden; position: relative; height: 160px; border: 1px solid var(--glass-border-light); box-shadow: var(--shadow); display: none; background: rgba(0,0,0,0.5); -webkit-backdrop-filter: var(--glass-blur);backdrop-filter: var(--glass-blur); }
         .slider-track { display: flex; width: 100%; height: 100%; transition: transform 0.5s ease; }
         .slide { min-width: 100%; height: 100%; position: relative; }
         .slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .slider-dots { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; z-index: 10; background: rgba(0,0,0,0.4); padding: 4px 8px; border-radius: 10px; backdrop-filter: blur(5px); }
+        .slider-dots { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; z-index: 10; background: rgba(0,0,0,0.4); padding: 4px 8px; border-radius: 10px; -webkit-backdrop-filter: blur(5px);backdrop-filter: blur(5px); }
         .dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.4); transition: 0.3s; }
         .dot.active { background: var(--orange); width: 16px; border-radius: 4px; }
         html[dir="rtl"] .slider-dots { right: 50%; left: auto; transform: translateX(50%); }
 
         /* CATEGORY GRID */
         .home-cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 0 15px 20px; }
-        .home-cat-box { background: var(--glass-bg); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border-light); border-radius: 15px; padding: 12px 5px; text-align: center; cursor: pointer; transition: 0.2s; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; justify-content: center; height: 80px; }
+        .home-cat-box { background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-blur);backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border-light); border-radius: 15px; padding: 12px 5px; text-align: center; cursor: pointer; transition: 0.2s; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; justify-content: center; height: 80px; }
         .home-cat-box:active { transform: scale(0.95); background: rgba(255,255,255,0.15); }
         .home-cat-icon { font-size: 26px; margin-bottom: 5px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
         .home-cat-title { font-size: 9px; font-weight: 700; color: #fff; line-height: 1.2; text-shadow: 0 1px 3px rgba(0,0,0,0.8); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; width: 100%; word-break: break-word; }
 
         /* QR CODE */
-        .qr-section { background: var(--glass-bg); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border-light); border-radius: 20px; margin: 0 15px 20px; padding: 20px; text-align: center; box-shadow: var(--shadow); }
+        .qr-section { background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-blur);backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border-light); border-radius: 20px; margin: 0 15px 20px; padding: 20px; text-align: center; box-shadow: var(--shadow); }
         .qr-title { font-size: 14px; font-weight: 900; color: var(--orange); margin-bottom: 5px; text-decoration:none; display:block; }
         .qr-sub { font-size: 10px; color: var(--muted); margin-bottom: 15px; }
         #qrcode { display: flex; justify-content: center; background: rgba(255,255,255,0.9); padding: 10px; border-radius: 12px; width: max-content; margin: 0 auto; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
@@ -185,15 +189,15 @@
 
         .cat-slider { display: flex; gap: 8px; overflow-x: auto; padding: 0 15px 15px; scrollbar-width: none; }
         .cat-slider::-webkit-scrollbar { display: none; }
-        .cat-chip { background: var(--glass-bg); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border-light); padding: 8px 18px; border-radius: 20px; white-space: nowrap; font-size: 12px; font-weight: 700; color: #fff; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .cat-chip { background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-blur);backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border-light); padding: 8px 18px; border-radius: 20px; white-space: nowrap; font-size: 12px; font-weight: 700; color: #fff; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
         .cat-chip.active { background: var(--orange); color: #000; border-color: var(--orange); box-shadow: 0 5px 15px rgba(229,193,88,0.4); }
 
         /* ITEM CARDS */
         .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 0 15px 15px; }
-        .item-card { background: var(--glass-bg); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border-light); border-radius: 16px; text-align: left; position: relative; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); transition: 0.2s; }
+        .item-card { background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-blur);backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border-light); border-radius: 16px; text-align: left; position: relative; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); transition: 0.2s; }
         html[dir="rtl"] .item-card { text-align: right; }
         .item-card:active { transform: scale(0.97); }
-        .bestseller-badge { position: absolute; top: 8px; left: 8px; background: rgba(255,59,48,0.9); backdrop-filter: blur(5px); color: #fff; font-size: 9px; font-weight: 900; padding: 3px 8px; border-radius: 8px; z-index: 2; border: 1px solid rgba(255,255,255,0.3); }
+        .bestseller-badge { position: absolute; top: 8px; left: 8px; background: rgba(255,59,48,0.9); -webkit-backdrop-filter: blur(5px);backdrop-filter: blur(5px); color: #fff; font-size: 9px; font-weight: 900; padding: 3px 8px; border-radius: 8px; z-index: 2; border: 1px solid rgba(255,255,255,0.3); }
         html[dir="rtl"] .bestseller-badge { left: auto; right: 8px; }
         .item-img { width: 100%; height: 120px; background: rgba(0,0,0,0.2); object-fit: contain; }
         .item-icon-fallback { width: 100%; height: 120px; display: flex; align-items: center; justify-content: center; font-size: 40px; background: rgba(0,0,0,0.2); }
@@ -201,11 +205,11 @@
         .item-name { font-size: 12px; font-weight: 700; color: #fff; margin: 0 0 6px 0; line-height: 1.3; }
         .item-bottom { display: flex; justify-content: space-between; align-items: center; }
         .item-price { color: var(--orange); font-weight: 900; font-size: 13px; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
-        .btn-add { background: rgba(255,255,255,0.15); border: 1px solid var(--glass-border-light); color: #fff; padding: 5px 12px; border-radius: 10px; font-weight: 900; font-size: 11px; cursor: pointer; backdrop-filter: blur(5px); transition: 0.2s; font-family: 'Inter', sans-serif;}
+        .btn-add { background: rgba(255,255,255,0.15); border: 1px solid var(--glass-border-light); color: #fff; padding: 5px 12px; border-radius: 10px; font-weight: 900; font-size: 11px; cursor: pointer; -webkit-backdrop-filter: blur(5px);backdrop-filter: blur(5px); transition: 0.2s; font-family: 'Inter', sans-serif;}
         .btn-add:active { background: rgba(255,255,255,0.3); }
 
         /* FLOATING BOTTOM DOCK */
-        .bottom-nav { position: fixed; bottom: 15px; left: 15px; right: 15px; background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); border: 1px solid var(--glass-border-light); display: flex; justify-content: space-around; align-items: center; padding: 8px 5px; z-index: 1000; box-shadow: 0 15px 35px rgba(0,0,0,0.8); border-radius: 30px; height: 60px; }
+        .bottom-nav { position: fixed; bottom: 15px; left: 15px; right: 15px; background: rgba(255, 255, 255, 0.08); -webkit-backdrop-filter: blur(30px);backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); border: 1px solid var(--glass-border-light); display: flex; justify-content: space-around; align-items: center; padding: 8px 5px; z-index: 1000; box-shadow: 0 15px 35px rgba(0,0,0,0.8); border-radius: 30px; height: 60px; }
         .nav-item { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 10px; font-weight: 700; cursor: pointer; transition: 0.3s; width: 25%; position: relative; height: 100%; font-family: 'Inter', sans-serif;}
         html[dir="rtl"] .nav-item { font-family: 'Cairo', sans-serif; }
         .nav-item i { font-size: 20px; font-style: normal; transition: 0.3s; }
@@ -217,17 +221,17 @@
         .cart-nav-badge { position: absolute; top: -5px; right: 15px; background: #FF3B30; color: #fff; font-size: 9px; padding: 2px 6px; border-radius: 10px; display: none; border: 1px solid #fff; font-weight: 900; }
 
         /* ABOUT PAGE */
-        .about-card { background: var(--glass-bg); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border-light); padding: 30px 20px; border-radius: 20px; text-align: center; margin-bottom: 15px; box-shadow: var(--shadow); }
+        .about-card { background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-blur);backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border-light); padding: 30px 20px; border-radius: 20px; text-align: center; margin-bottom: 15px; box-shadow: var(--shadow); }
         .about-desc { font-size: 12px; color: var(--muted); line-height: 1.6; margin: 15px 0; }
-        .wa-btn { background: rgba(37, 211, 102, 0.15); border: 1px solid #25D366; color: #25D366; padding: 10px 20px; border-radius: 12px; font-weight: bold; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; width: auto; backdrop-filter: blur(5px); }
+        .wa-btn { background: rgba(37, 211, 102, 0.15); border: 1px solid #25D366; color: #25D366; padding: 10px 20px; border-radius: 12px; font-weight: bold; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; width: auto; -webkit-backdrop-filter: blur(5px);backdrop-filter: blur(5px); }
         .dev-badge { background: rgba(255,255,255,0.05); color: var(--muted); padding: 8px 15px; border-radius: 10px; font-size: 10px; display: inline-block; margin-top: 30px; border: 1px solid var(--glass-border); letter-spacing: 0.5px; font-family: 'Inter', sans-serif; }
 
         /* FAST BOTTOM SHEET */
-        .bottom-sheet-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 99998; opacity: 0; transition: opacity 0.3s ease; cursor: pointer; }
-        .bottom-sheet { position: fixed; bottom: -100%; left: 0; right: 0; background: rgba(30, 10, 15, 0.6); backdrop-filter: blur(35px); border-top: 1px solid var(--glass-border-light); border-radius: 30px 30px 0 0; z-index: 99999; padding: 25px 20px; transition: bottom 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); box-shadow: 0 -15px 50px rgba(0,0,0,0.9); max-height: 85vh; overflow-y: auto; text-align: left;}
+        .bottom-sheet-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); -webkit-backdrop-filter: blur(5px);backdrop-filter: blur(5px); z-index: 99998; opacity: 0; transition: opacity 0.3s ease; cursor: pointer; }
+        .bottom-sheet { position: fixed; bottom: -100%; left: 0; right: 0; background: rgba(30, 10, 15, 0.6); -webkit-backdrop-filter: blur(35px);backdrop-filter: blur(35px); border-top: 1px solid var(--glass-border-light); border-radius: 30px 30px 0 0; z-index: 99999; padding: 25px 20px; transition: bottom 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); box-shadow: 0 -15px 50px rgba(0,0,0,0.9); max-height: 85vh; overflow-y: auto; text-align: left;}
         html[dir="rtl"] .bottom-sheet { text-align: right; }
         .bottom-sheet.open { bottom: 0; }
-        .close-sheet-btn { position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); border: 1px solid var(--glass-border-light); color: #fff; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer; z-index: 10; transition: 0.2s; }
+        .close-sheet-btn { position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.15); -webkit-backdrop-filter: blur(10px);backdrop-filter: blur(10px); border: 1px solid var(--glass-border-light); color: #fff; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer; z-index: 10; transition: 0.2s; }
         .close-sheet-btn:active { background: rgba(255,255,255,0.3); }
         html[dir="rtl"] .close-sheet-btn { right: auto; left: 15px; }
         
@@ -238,7 +242,7 @@
         
         .custom-label { font-size: 11px; color: var(--orange); font-weight: bold; margin-bottom: 10px; display: block; text-transform: uppercase; letter-spacing: 1px; }
         .quick-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-        .tag-btn { background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border-light); color: #fff; padding: 8px 15px; border-radius: 15px; font-size: 12px; cursor: pointer; transition: 0.2s; backdrop-filter: blur(5px); }
+        .tag-btn { background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border-light); color: #fff; padding: 8px 15px; border-radius: 15px; font-size: 12px; cursor: pointer; transition: 0.2s; -webkit-backdrop-filter: blur(5px);backdrop-filter: blur(5px); }
         .tag-btn.selected { background: var(--orange); color: #000; border-color: var(--orange); font-weight: 900; box-shadow: 0 4px 10px rgba(229,193,88,0.4); }
         .note-input { width: 100%; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border-light); color: #fff; padding: 12px; border-radius: 12px; font-family: inherit; font-size: 13px; margin-bottom: 20px; box-sizing: border-box; outline: none; transition: 0.2s; }
         .note-input:focus { border-color: var(--orange); background: rgba(0,0,0,0.5); }
@@ -249,8 +253,8 @@
         .btn-confirm-add { background: linear-gradient(135deg, var(--orange), #B89730); color: #000; width: 100%; padding: 16px; border: none; border-radius: 15px; font-weight: 900; font-size: 15px; cursor: pointer; box-shadow: 0 8px 20px rgba(229,193,88,0.4); font-family: 'Inter', 'Cairo', sans-serif;}
 
         /* MODALS */
-        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(10px); z-index: 100000; justify-content: center; align-items: center; padding: 15px; opacity: 0; transition: opacity 0.3s; }
-        .modal-box { background: rgba(30, 10, 15, 0.65); backdrop-filter: blur(35px); border: 1px solid var(--glass-border-light); border-radius: 25px; width: 100%; max-width: 360px; padding: 25px 20px; max-height: 85vh; overflow-y: auto; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.9); transform: scale(0.95); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); -webkit-backdrop-filter: blur(10px);backdrop-filter: blur(10px); z-index: 100000; justify-content: center; align-items: center; padding: 15px; opacity: 0; transition: opacity 0.3s; }
+        .modal-box { background: rgba(30, 10, 15, 0.65); -webkit-backdrop-filter: blur(35px);backdrop-filter: blur(35px); border: 1px solid var(--glass-border-light); border-radius: 25px; width: 100%; max-width: 360px; padding: 25px 20px; max-height: 85vh; overflow-y: auto; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.9); transform: scale(0.95); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
         .modal.open { opacity: 1; }
         .modal.open .modal-box { transform: scale(1); }
         
@@ -262,17 +266,17 @@
         .cart-item-note { font-size: 10px; color: var(--orange); margin-top: 3px; }
         .order-card { background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border-light); padding: 12px; border-radius: 15px; margin-bottom: 12px; position: relative; box-shadow: inset 0 0 10px rgba(255,255,255,0.02); text-align: left;}
         html[dir="rtl"] .order-card { text-align: right;}
-        .btn-cancel-timer { background: rgba(255,59,48,0.15); border: 1px solid rgba(255,59,48,0.5); color: #FF3B30; padding: 6px; border-radius: 8px; font-size: 11px; font-weight: bold; cursor: pointer; margin-top: 8px; width: 100%; text-align: center; backdrop-filter: blur(5px); }
+        .btn-cancel-timer { background: rgba(255,59,48,0.15); border: 1px solid rgba(255,59,48,0.5); color: #FF3B30; padding: 6px; border-radius: 8px; font-size: 11px; font-weight: bold; cursor: pointer; margin-top: 8px; width: 100%; text-align: center; -webkit-backdrop-filter: blur(5px);backdrop-filter: blur(5px); }
         .cat-heading { grid-column: span 2; margin-top: 15px; margin-bottom: 5px; border-bottom: 1px dashed var(--glass-border-light); padding-bottom: 5px; color: var(--orange); font-size: 16px; font-weight: 900; text-transform: uppercase; text-align: left;}
         html[dir="rtl"] .cat-heading { text-align: right;}
 
         .saved-profile-card { background: rgba(255,255,255,0.08); border: 1px solid var(--orange); border-radius: 15px; padding: 15px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; box-shadow: inset 0 0 15px rgba(229,193,88,0.1); text-align: left;}
         html[dir="rtl"] .saved-profile-card { text-align: right;}
-        .btn-edit-profile { background: rgba(255,255,255,0.15); border: 1px solid var(--glass-border-light); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 11px; cursor: pointer; backdrop-filter: blur(5px); font-family: inherit;}
+        .btn-edit-profile { background: rgba(255,255,255,0.15); border: 1px solid var(--glass-border-light); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 11px; cursor: pointer; -webkit-backdrop-filter: blur(5px);backdrop-filter: blur(5px); font-family: inherit;}
 
         /* BIG PROMOS & ALERTS */
         .timer-box { background: rgba(0,0,0,0.3); padding: 15px; border-radius: 15px; margin: 20px 0; border: 1px solid var(--glass-border-light); box-shadow: inset 0 0 15px rgba(0,0,0,0.5); }
-        .ready-popup { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(15px); z-index: 9999999; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: 0.4s; }
+        .ready-popup { position: fixed; inset: 0; background: rgba(0,0,0,0.7); -webkit-backdrop-filter: blur(15px);backdrop-filter: blur(15px); z-index: 9999999; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: 0.4s; }
         .ready-popup.show { opacity: 1; pointer-events: auto; }
         .ready-box { background: rgba(0, 230, 118, 0.15); border: 1px solid rgba(0, 230, 118, 0.5); border-radius: 30px; padding: 35px 25px; text-align: center; width: 85%; max-width: 340px; box-shadow: 0 15px 40px rgba(0,230,118,0.2); transform: scale(0.8); transition: 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
         .ready-popup.show .ready-box { transform: scale(1); }
@@ -309,7 +313,7 @@
         .cat-slider{
             position:sticky; top:92px; z-index:900; padding:12px 16px; margin:26px 12px 14px;
             border-radius:18px; background:rgba(30,10,15,.88);
-            border:1px solid rgba(255,255,255,.12); backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
+            border:1px solid rgba(255,255,255,.12); -webkit-backdrop-filter: blur(22px);backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
             box-shadow:0 10px 30px rgba(0,0,0,.32);
         }
         .cat-chip{flex:0 0 auto; min-width:82px; text-align:center; padding:8px 12px!important; border-radius:14px!important;}
@@ -357,7 +361,7 @@
         #launchAd::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.05),rgba(0,0,0,.12) 55%,rgba(0,0,0,.5));pointer-events:none;}
         .launch-skip{
             position:absolute;z-index:2;top:max(16px,env(safe-area-inset-top));right:18px;
-            border:1px solid rgba(255,255,255,.45);background:rgba(20,5,9,.55);backdrop-filter:blur(12px);
+            border:1px solid rgba(255,255,255,.45);background:rgba(20,5,9,.55);-webkit-backdrop-filter: blur(12px);backdrop-filter:blur(12px);
             color:#fff;border-radius:18px;padding:8px 13px;font-weight:800;font-family:inherit;
         }
         html[dir="rtl"] .launch-skip{right:auto;left:18px;}
@@ -394,7 +398,7 @@ input,select,textarea{max-width:100%;}
 .slider-track{will-change:transform}
 @media(max-width:480px){
   .slider-container,.home-cat-box,.product-card,.cat-slider{box-shadow:0 8px 24px rgba(0,0,0,.30)!important}
-  .cat-slider{backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important}
+  .cat-slider{-webkit-backdrop-filter: blur(14px)!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
@@ -450,7 +454,7 @@ body{background:var(--premium-bg)!important;color:var(--premium-ink)!important;p
 .shop-title{color:#fff!important;font-size:24px!important;text-shadow:none!important}.greeting-msg{color:rgba(255,255,255,.86)!important;font-size:12px!important}
 .nav-icon-btn,.lang-btn{background:rgba(255,255,255,.18)!important;color:#fff!important;border:1px solid rgba(255,255,255,.42)!important;box-shadow:none!important}.live-clock{color:#fff!important}
 .search-container{padding:22px 18px 10px!important;position:relative}.search-box{height:54px!important;border-radius:18px!important;background:#fff!important;color:#111827!important;border:1px solid #e8eaf0!important;padding:0 52px 0 48px!important;box-shadow:0 10px 28px rgba(17,24,39,.07)!important;font-size:14px!important}.search-box::placeholder{color:#9aa1ad!important}.search-box:focus{border-color:#ff9a32!important;background:#fff!important;box-shadow:0 0 0 4px rgba(255,122,24,.10),0 12px 30px rgba(17,24,39,.08)!important}.search-container:before{content:'⌕';position:absolute;left:34px;top:34px;z-index:2;font-size:25px;color:#111827;font-weight:900}.search-clear{display:none;position:absolute;right:31px;top:35px;z-index:4;width:30px;height:30px;border:0;border-radius:50%;background:#eef0f4;color:#111827;font-size:17px;font-weight:900}.search-clear.show{display:block}
-.led-matrix-container,.slider-container,.qr-section,.home-cat-box,.item-card,.about-card,.saved-profile-card{background:#fff!important;border:1px solid #eceef3!important;box-shadow:0 10px 30px rgba(17,24,39,.07)!important;color:#111827!important}.led-text,.home-cat-title,.item-name,.about-desc,.saved-profile-card *{color:#111827!important;text-shadow:none!important}.home-section-label{color:#111827!important}.home-cat-box{border-radius:22px!important}.home-cat-icon{filter:none!important}.cat-slider{background:rgba(246,247,251,.94)!important;border:0!important;box-shadow:none!important}.cat-chip{background:#fff!important;color:#596273!important;border:1px solid #e5e7eb!important;box-shadow:0 5px 16px rgba(17,24,39,.05)!important}.cat-chip.active{background:linear-gradient(135deg,#ff8a22,#ffad48)!important;color:#fff!important;border-color:transparent!important}.cat-heading{color:#111827!important;border-color:#e5e7eb!important}.item-card{border-radius:22px!important}.item-info{background:#fff!important}.item-price{color:#ff7a18!important}.btn-add,.btn-confirm-add{background:linear-gradient(135deg,#ff7a18,#ffad48)!important;color:#fff!important;border:0!important}.bottom-nav{bottom:0!important;left:0!important;right:0!important;height:86px!important;border-radius:28px 28px 0 0!important;background:rgba(255,255,255,.96)!important;border:1px solid #eceef3!important;padding:7px 10px calc(7px + env(safe-area-inset-bottom))!important;box-shadow:0 -12px 35px rgba(17,24,39,.10)!important;backdrop-filter:blur(22px)!important}.nav-item{color:#8b93a1!important;width:20%!important;font-size:9px!important}.nav-item i{font-size:22px!important}.nav-item.active{color:#111827!important;text-shadow:none!important}.nav-item.active i{background:#f0f1f4!important;border-radius:18px!important;padding:10px 17px!important;transform:none!important}.nav-item-cup{position:static!important;width:54px!important;height:54px!important;border-radius:18px!important;border:0!important;background:linear-gradient(135deg,#ff8a22,#ffb14f)!important;color:#111827!important;box-shadow:0 9px 22px rgba(255,122,24,.25)!important;font-size:24px!important}.menu-grid{gap:14px!important;padding:0 14px 18px!important}.item-img-wrap{background:#f3f4f6!important}.search-results-title{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;color:#111827;font-weight:900;font-size:15px;padding:6px 2px}.search-results-title small{color:#8b93a1;font-size:10px;font-weight:700}
+.led-matrix-container,.slider-container,.qr-section,.home-cat-box,.item-card,.about-card,.saved-profile-card{background:#fff!important;border:1px solid #eceef3!important;box-shadow:0 10px 30px rgba(17,24,39,.07)!important;color:#111827!important}.led-text,.home-cat-title,.item-name,.about-desc,.saved-profile-card *{color:#111827!important;text-shadow:none!important}.home-section-label{color:#111827!important}.home-cat-box{border-radius:22px!important}.home-cat-icon{filter:none!important}.cat-slider{background:rgba(246,247,251,.94)!important;border:0!important;box-shadow:none!important}.cat-chip{background:#fff!important;color:#596273!important;border:1px solid #e5e7eb!important;box-shadow:0 5px 16px rgba(17,24,39,.05)!important}.cat-chip.active{background:linear-gradient(135deg,#ff8a22,#ffad48)!important;color:#fff!important;border-color:transparent!important}.cat-heading{color:#111827!important;border-color:#e5e7eb!important}.item-card{border-radius:22px!important}.item-info{background:#fff!important}.item-price{color:#ff7a18!important}.btn-add,.btn-confirm-add{background:linear-gradient(135deg,#ff7a18,#ffad48)!important;color:#fff!important;border:0!important}.bottom-nav{bottom:0!important;left:0!important;right:0!important;height:86px!important;border-radius:28px 28px 0 0!important;background:rgba(255,255,255,.96)!important;border:1px solid #eceef3!important;padding:7px 10px calc(7px + env(safe-area-inset-bottom))!important;box-shadow:0 -12px 35px rgba(17,24,39,.10)!important;-webkit-backdrop-filter: blur(22px)!important}.nav-item{color:#8b93a1!important;backdrop-filter:blur(22px)!important}.nav-item{color:#8b93a1!important;width:20%!important;font-size:9px!important}.nav-item i{font-size:22px!important}.nav-item.active{color:#111827!important;text-shadow:none!important}.nav-item.active i{background:#f0f1f4!important;border-radius:18px!important;padding:10px 17px!important;transform:none!important}.nav-item-cup{position:static!important;width:54px!important;height:54px!important;border-radius:18px!important;border:0!important;background:linear-gradient(135deg,#ff8a22,#ffb14f)!important;color:#111827!important;box-shadow:0 9px 22px rgba(255,122,24,.25)!important;font-size:24px!important}.menu-grid{gap:14px!important;padding:0 14px 18px!important}.item-img-wrap{background:#f3f4f6!important}.search-results-title{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;color:#111827;font-weight:900;font-size:15px;padding:6px 2px}.search-results-title small{color:#8b93a1;font-size:10px;font-weight:700}
 #tab-cart h3{color:#111827!important;border-color:#e5e7eb!important}#checkoutList{color:#111827!important}.input-field{background:#fff!important;color:#111827!important;border-color:#e5e7eb!important}
 </style>
 
@@ -476,8 +480,8 @@ body{background:linear-gradient(180deg,#fff 0,#f7f8fc 32%,#f1f3f8 100%)!importan
 .checkout-note-card{background:#fff;border:1px solid var(--p-line);border-radius:20px;padding:14px;margin:12px 0;box-shadow:0 8px 20px rgba(20,27,43,.05)}
 .checkout-note-title{font-size:12px;font-weight:900;color:var(--p-ink);margin-bottom:8px}.checkout-note-input{width:100%;box-sizing:border-box;border:1px solid #e4e7ed;border-radius:14px;background:#f8f9fb;color:var(--p-ink);padding:12px;font-family:inherit;resize:none;outline:none}.checkout-note-input:focus{border-color:#ffad48;box-shadow:0 0 0 3px rgba(255,173,72,.14)}
 #tab-cart h3{color:var(--p-ink)!important;border:0!important}.premium-cart-row{background:#fff!important;border:1px solid var(--p-line)!important;border-radius:18px!important;padding:13px!important;margin-bottom:10px!important;color:var(--p-ink)!important}.cart-row-top{display:flex;justify-content:space-between;gap:10px;align-items:center}.cart-row-name{font-weight:850}.cart-row-price{font-weight:900;color:#3b4250}.cart-row-controls{display:flex;align-items:center;gap:8px;margin-top:10px}.cart-row-controls button{border:0;background:#f0f2f6;color:var(--p-ink);width:32px;height:32px;border-radius:10px;font-weight:900}.cart-row-controls .cart-remove{width:auto;padding:0 12px;margin-inline-start:auto;color:#d94b4b;background:#fff1f1}.input-field{background:#fff!important;color:var(--p-ink)!important;border:1px solid #e2e6ed!important}.saved-profile-card{background:#fff!important;border:1px solid var(--p-line)!important;color:var(--p-ink)!important}.saved-profile-card *{color:var(--p-ink)!important}.btn-confirm-add{background:linear-gradient(135deg,var(--p-orange),var(--p-orange2))!important;color:#fff!important;border-radius:16px!important;border:0!important;box-shadow:0 8px 18px rgba(255,138,31,.2)!important;}
-.modal{background:rgba(20,27,43,.34)!important;backdrop-filter:blur(12px)!important}.modal-box{background:#fff!important;color:var(--p-ink)!important;border:1px solid #e7eaf0!important;border-radius:28px!important;box-shadow:0 24px 70px rgba(20,27,43,.2)!important}.modal-box h3,.modal-box h4{color:var(--p-ink)!important;border-color:#e8ebf0!important}.modal-box .input-field{background:#f7f8fb!important;color:var(--p-ink)!important}.order-card{background:#f8f9fb!important;border:1px solid #e1e5eb!important;color:var(--p-ink)!important;box-shadow:none!important}.order-card b{color:var(--p-ink)!important}.order-card [style*="color:#fff"]{color:var(--p-ink)!important}.order-card [style*="rgba(255,255,255,.12)"]{background:#e5e8ee!important}.order-card [style*="color:var(--muted)"]{color:#808897!important}.close-sheet-btn{background:#f0f2f6!important;color:var(--p-ink)!important;border:0!important;}
-.bottom-nav{left:18px!important;right:18px!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;height:72px!important;padding:7px!important;border-radius:28px!important;background:rgba(255,255,255,.95)!important;border:1px solid #e8ebf0!important;box-shadow:0 18px 45px rgba(20,27,43,.16)!important;backdrop-filter:blur(20px)!important}.nav-item{color:#8b93a2!important;font-size:10px!important;font-weight:800!important;border-radius:20px!important;gap:5px!important}.nav-item i{width:38px;height:38px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:transparent;color:#7d8491;font-size:21px!important}.nav-item.active{color:var(--p-ink)!important;text-shadow:none!important;background:#f3f4f7!important}.nav-item.active i{background:#eceef2;color:var(--p-ink);transform:none!important}.nav-item-cup{position:static!important;width:46px!important;height:46px!important;border-radius:16px!important;border:0!important;background:linear-gradient(135deg,var(--p-orange),var(--p-orange2))!important;color:#fff!important;box-shadow:0 9px 20px rgba(255,138,31,.25)!important;font-size:21px!important}.cart-nav-badge{top:-2px!important;right:18px!important}.nav-item:nth-child(3){background:transparent!important}.nav-item:nth-child(3) #navCart{display:block!important;font-size:10px!important;color:#8b93a2!important;margin-top:2px}.about-card{background:#fff!important;color:var(--p-ink)!important;border:1px solid var(--p-line)!important;}
+.modal{background:rgba(20,27,43,.34)!important;-webkit-backdrop-filter: blur(12px)!important}.modal-box{background:#fff!important;backdrop-filter:blur(12px)!important}.modal-box{background:#fff!important;color:var(--p-ink)!important;border:1px solid #e7eaf0!important;border-radius:28px!important;box-shadow:0 24px 70px rgba(20,27,43,.2)!important}.modal-box h3,.modal-box h4{color:var(--p-ink)!important;border-color:#e8ebf0!important}.modal-box .input-field{background:#f7f8fb!important;color:var(--p-ink)!important}.order-card{background:#f8f9fb!important;border:1px solid #e1e5eb!important;color:var(--p-ink)!important;box-shadow:none!important}.order-card b{color:var(--p-ink)!important}.order-card [style*="color:#fff"]{color:var(--p-ink)!important}.order-card [style*="rgba(255,255,255,.12)"]{background:#e5e8ee!important}.order-card [style*="color:var(--muted)"]{color:#808897!important}.close-sheet-btn{background:#f0f2f6!important;color:var(--p-ink)!important;border:0!important;}
+.bottom-nav{left:18px!important;right:18px!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;height:72px!important;padding:7px!important;border-radius:28px!important;background:rgba(255,255,255,.95)!important;border:1px solid #e8ebf0!important;box-shadow:0 18px 45px rgba(20,27,43,.16)!important;-webkit-backdrop-filter: blur(20px)!important}.nav-item{color:#8b93a2!important;backdrop-filter:blur(20px)!important}.nav-item{color:#8b93a2!important;font-size:10px!important;font-weight:800!important;border-radius:20px!important;gap:5px!important}.nav-item i{width:38px;height:38px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:transparent;color:#7d8491;font-size:21px!important}.nav-item.active{color:var(--p-ink)!important;text-shadow:none!important;background:#f3f4f7!important}.nav-item.active i{background:#eceef2;color:var(--p-ink);transform:none!important}.nav-item-cup{position:static!important;width:46px!important;height:46px!important;border-radius:16px!important;border:0!important;background:linear-gradient(135deg,var(--p-orange),var(--p-orange2))!important;color:#fff!important;box-shadow:0 9px 20px rgba(255,138,31,.25)!important;font-size:21px!important}.cart-nav-badge{top:-2px!important;right:18px!important}.nav-item:nth-child(3){background:transparent!important}.nav-item:nth-child(3) #navCart{display:block!important;font-size:10px!important;color:#8b93a2!important;margin-top:2px}.about-card{background:#fff!important;color:var(--p-ink)!important;border:1px solid var(--p-line)!important;}
 @media(max-width:370px){.menu-grid{gap:10px!important;padding-inline:12px!important}.item-info{padding:11px!important}.btn-add{padding:9px 10px!important}.bottom-nav{left:8px!important;right:8px!important}.nav-item{font-size:9px!important}}
 </style>
 
@@ -901,7 +905,7 @@ html.lang-ar .bottom-nav .nav-item span:last-child{direction:rtl!important;unico
 
     </div>
     <script>
-    /* Intro dismiss = LOADING SCREEN (menu hideMenuIntro pattern). Intro stays until the menu data is ready (min 3.2s so it is seen), then lifts so the customer sees a ready page. Max 6s fallback so it can NEVER get stuck — never gated on window.onload alone. No Skip button. */
+    /* Intro dismiss = LOADING SCREEN (menu hideMenuIntro pattern). Intro stays until the menu data is ready (min 3.2s fresh / 600ms on refresh so it is seen but never flashes), then lifts so the customer sees a ready page. Max 6s fallback so it can NEVER get stuck — never gated on window.onload alone. No Skip button. On refresh the SAME intro covers the loading page (no welcome/customer popup on refresh). */
     window.__cngIntroHidden=false;
     window.__cngIntroHideScheduled=false;
     window.__cngIntroStartedAt=Date.now();
@@ -911,19 +915,21 @@ html.lang-ar .bottom-nav .nav-item span:last-child{direction:rtl!important;unico
       var elapsed=Date.now()-window.__cngIntroStartedAt;
       if(!window.__cngMenuDataReady&&elapsed<6000) return;
       window.__cngIntroHideScheduled=true;
-      if(document.documentElement.classList.contains('cng-returning')){
-        window.__cngIntroHidden=true;
-        try{var sr=document.getElementById('splash-screen');if(sr)sr.style.display='none';}catch(e){}
-        return;
-      }
-      var wait=Math.max(0,3200-elapsed);
+      /* FIX BATCH 7.4 — returning (refresh) loads keep the SAME intro as a loading
+         cover until the menu data is ready, then lift it fast (600ms min, no 3.2s
+         wait) so the customer never sees the half-loaded page. Fresh visits keep
+         the 3.2s minimum. No welcome promo / customer popup on refresh. */
+      var returning=document.documentElement.classList.contains('cng-returning');
+      var wait=returning?Math.max(0,600-elapsed):Math.max(0,3200-elapsed);
       setTimeout(function(){
         if(window.__cngIntroHidden) return;
         window.__cngIntroHidden=true;
         var s=document.getElementById('splash-screen');
         if(s){s.classList.add('hide');s.style.opacity='0';setTimeout(function(){s.style.display='none';},760);}
-        try{if(typeof maybeShowCustomerPopup==='function') maybeShowCustomerPopup();}catch(e){}
-        try{if(typeof checkWelcomePromo==='function') checkWelcomePromo();}catch(e){}
+        if(!returning){
+          try{if(typeof maybeShowCustomerPopup==='function') maybeShowCustomerPopup();}catch(e){}
+          try{if(typeof checkWelcomePromo==='function') checkWelcomePromo();}catch(e){}
+        }
       },wait);
     };
     window.cngIntroContentReady=function(){window.__cngMenuDataReady=true;window.cngHideIntro();};
@@ -969,6 +975,19 @@ html.lang-ar .bottom-nav .nav-item span:last-child{direction:rtl!important;unico
         </div>
     </div>
 
+    <!-- ORDER RECEIVED? POPUP — FIX BATCH 7.3: when the 15-minute timer ends, ask whether the order was received. -->
+    <div class="modal notranslate" id="cngReceivedModal" translate="no" onclick="closeModalOverlay(event, 'cngReceivedModal')">
+        <div class="modal-box" onclick="event.stopPropagation()" style="text-align:center; padding: 26px 20px;">
+            <button type="button" class="cng-modal-close" onclick="closeModal('cngReceivedModal')" aria-label="Close">✕</button>
+            <h2 id="cngReceivedTitle" style="margin:0 0 8px; font-weight:900; font-size:19px; color:#171c28;">هل استلمت طلبك؟</h2>
+            <p id="cngReceivedBody" style="margin:0; font-size:12px; line-height:1.7; color:#676f7c;"></p>
+            <div style="display:flex; gap:10px; margin-top:18px;">
+                <button type="button" id="cngReceivedYes" style="flex:1; border:0; border-radius:12px; padding:13px 8px; background:linear-gradient(135deg,#ff8a22,#ffad48); color:#fff; font-weight:800; font-family:inherit; font-size:13px; cursor:pointer; min-height:46px;">تم الاستلام</button>
+                <button type="button" id="cngReceivedMsg" style="flex:1; border:0; border-radius:12px; padding:13px 8px; background:#25D366; color:#fff; font-weight:800; font-family:inherit; font-size:13px; cursor:pointer; min-height:46px;">مراسلة</button>
+            </div>
+        </div>
+    </div>
+
     <!-- READY NOTIFICATION POPUP -->
     <div class="ready-popup notranslate" id="readyPopup" translate="no">
         <div class="ready-box">
@@ -1007,7 +1026,7 @@ html.lang-ar .bottom-nav .nav-item span:last-child{direction:rtl!important;unico
     <div class="header notranslate" translate="no">
         <div class="header-left">
             <img id="shopLogo" class="shop-logo" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23ffffff'/><g fill='none' stroke='%23783344' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'><path d='M28 38h38v22a14 14 0 0 1-14 14H42a14 14 0 0 1-14-14z'/><path d='M66 42h6a8 8 0 0 1 0 16h-6'/><line x1='38' y1='20' x2='38' y2='28'/><line x1='50' y1='18' x2='50' y2='28'/><line x1='62' y1='20' x2='62' y2='28'/></g></svg>" alt="Logo">
-            <div style="overflow:hidden;">
+            <div class="brand-copy" style="overflow:hidden;">
                 <h1 class="shop-title" id="shopName">كوب أند جو</h1>
                 <!-- Dynamic Greeting Msg -->
                 <div class="greeting-msg" id="greetingMsg">صباح الخير</div>
@@ -1157,6 +1176,16 @@ html.lang-ar .bottom-nav .nav-item span:last-child{direction:rtl!important;unico
                 <p class="about-desc" id="aboutDesc">Welcome to Cup And Go, where passion meets coffee. We serve the finest blends and freshly baked desserts tailored just for you.</p>
                 <div class="dev-badge" id="devBadge">Developed by Mohammed Ashik</div>
                 <div class="cng-customer-footer" id="cngCustomerFooter">© Cup And Go · Saudi Arabia</div>
+            </div>
+            <!-- FIX BATCH 7.8 — social links directly below About: same links as the
+                 website (/website/config), website's own SVG icons, theme-matched
+                 round glass buttons. Hrefs are filled from Firebase; an icon stays
+                 hidden when its link is missing. -->
+            <div class="cng-profile-social" id="cngProfileSocial" aria-label="Cup And Go links">
+                <a class="cng-social-btn" id="cngSocialLoc" target="_blank" rel="noopener noreferrer" aria-label="Location" hidden><svg viewBox="0 0 24 24"><path d="M12 21s6-5.2 6-12a6 6 0 1 0-12 0c0 6.8 6 12 6 12Z"/><circle cx="12" cy="9" r="2.2"/></svg></a>
+                <a class="cng-social-btn" id="cngSocialWa" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" hidden><svg viewBox="0 0 24 24"><path d="M20 11.6a8 8 0 0 1-11.8 7L4 20l1.4-4A8 8 0 1 1 20 11.6Z"/><path d="M9 8.2c.3 2 2 3.8 4.1 4.6l1.1-1c.3-.2.7-.2 1 0l1.3.8c.3.2.4.5.3.8-.4 1.2-1.5 1.8-2.7 1.6-3.9-.7-7-3.8-7.7-7.7-.2-1.2.4-2.3 1.6-2.7.3-.1.6 0 .8.3l.8 1.3c.2.3.2.7 0 1L9 8.2Z"/></svg></a>
+                <a class="cng-social-btn" id="cngSocialIg" target="_blank" rel="noopener noreferrer" aria-label="Instagram" hidden><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><circle cx="17.3" cy="6.8" r=".8" fill="currentColor" stroke="none"/></svg></a>
+                <a class="cng-social-btn" id="cngSocialTk" target="_blank" rel="noopener noreferrer" aria-label="TikTok" hidden><svg viewBox="0 0 24 24"><path d="M14 4v10.2a4 4 0 1 1-3.3-3.9"/><path d="M14 4c.6 2.6 2.2 4.1 4.5 4.5"/></svg></a>
             </div>
         </div>
     </div>
@@ -1821,16 +1850,40 @@ const db={ref:cngCustomerRef};
         }
 
         // ONE-TAP ADD — no bottom popup
-        window.quickAddToCart = function(id, btn) {
+        window.quickAddToCart = function(id, btn, flavour) {
             const p = menuProducts.find(x => String(x.id) === String(id));
             if(!p) return;
-            const existing = cart.find(c => String(c.id) === String(p.id) && !c.note);
+            /* FIX BATCH 7.6 — the flavour is part of the merge key: the same item with
+               a different flavour is a SEPARATE cart line. */
+            var flv=String(flavour||'');
+            const existing = cart.find(c => String(c.id) === String(p.id) && !c.note && (c.flavour||'')===flv);
             if(existing) existing.qty += 1;
-            else cart.push({id:p.id, name:p.name, price:parseFloat(p.price)||0, qty:1, note:''});
+            else cart.push({id:p.id, name:p.name, price:parseFloat(p.price)||0, qty:1, note:'', flavour:flv});
             updateCartBadge();
             if(btn){
-                const old = btn.innerHTML; btn.classList.add('added-pop'); btn.innerHTML = isArabic ? '✓ تمت الإضافة' : '✓ Added';
-                setTimeout(()=>{ btn.innerHTML = old; btn.classList.remove('added-pop'); }, 650);
+                /* FIX BATCH 7.2 — the tap feedback must NEVER change the button's size.
+                   Root cause: the old label swap to the long Arabic "✓ تمت الإضافة" grew
+                   the button (flex-shrink:0 + max-width:100% of the whole row) and it
+                   burst out of the card frame; English "✓ Added" is short so it fit.
+                   Now: lock the pre-tap width/height for the 650ms feedback and show a
+                   short "✓" only. The toast still says "تمت الإضافة". */
+                if(!btn.__cngAddTimer){ btn.__cngAddOld = btn.innerHTML; }
+                else { clearTimeout(btn.__cngAddTimer); }
+                var w = btn.offsetWidth, h = btn.offsetHeight;
+                btn.classList.add('added-pop');
+                if(w>0){
+                  btn.style.width = w + 'px'; btn.style.minWidth = w + 'px';
+                  btn.style.height = h + 'px'; btn.style.minHeight = h + 'px';
+                  btn.style.whiteSpace = 'nowrap'; btn.style.overflow = 'hidden'; btn.style.textOverflow = 'ellipsis';
+                }
+                btn.innerHTML = '✓';
+                btn.__cngAddTimer = setTimeout(function(){
+                    btn.innerHTML = btn.__cngAddOld || '';
+                    btn.classList.remove('added-pop');
+                    btn.style.width=''; btn.style.minWidth=''; btn.style.height=''; btn.style.minHeight='';
+                    btn.style.whiteSpace=''; btn.style.overflow=''; btn.style.textOverflow='';
+                    btn.__cngAddTimer = null; btn.__cngAddOld = null;
+                }, 650);
             }
         }
 
@@ -1858,7 +1911,7 @@ const db={ref:cngCustomerRef};
             form.style.display = 'block'; list.innerHTML = ''; let totalAmt = 0;
             cart.forEach((c, idx) => {
                 totalAmt += c.price * c.qty; let noteHtml = c.note ? `<div style="font-size:11px;color:var(--orange);margin-top:5px;"><span class="cng-note-ico">${cngIcon('pencil')}</span> ${c.note}</div>` : '';
-                list.innerHTML += `<div class="cart-item premium-cart-row"><div class="cart-row-top"><div class="cart-row-name">${cngCartItemName(c)}</div><div class="cart-row-price">${(c.price * c.qty).toFixed(2)} ﷼</div></div><div class="cart-row-controls"><button onclick="changeCartQty(${idx},-1)">−</button><b>${c.qty}</b><button onclick="changeCartQty(${idx},1)">+</button><button class="cart-remove" onclick="removeCartItem(${idx})">${isArabic?'إزالة':'Remove'}</button></div>${noteHtml}</div>`;
+                list.innerHTML += `<div class="cart-item premium-cart-row"><div class="cart-row-top"><div class="cart-row-name">${cngCartItemName(c)}${(c.flavour&&typeof window.cngFlavourChipHtml==='function')?window.cngFlavourChipHtml(c.flavour):''}</div><div class="cart-row-price">${(c.price * c.qty).toFixed(2)} ﷼</div></div><div class="cart-row-controls"><button onclick="changeCartQty(${idx},-1)">−</button><b>${c.qty}</b><button onclick="changeCartQty(${idx},1)">+</button><button class="cart-remove" onclick="removeCartItem(${idx})">${isArabic?'إزالة':'Remove'}</button></div>${noteHtml}</div>`;
             });
             const totalQty = cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
             const totalAmountEl = document.getElementById('cartTotalAmount'); if(totalAmountEl) totalAmountEl.textContent = totalAmt.toFixed(2);
@@ -1887,14 +1940,14 @@ const db={ref:cngCustomerRef};
             const paymentMethod=paymentChoice.value;
             let cashNote='';
             if(paymentMethod==='Cash'){const cashChoice=document.querySelector('input[name="coCashNote"]:checked');if(!cashChoice){await appDialog(isArabic?'اختر فئة النقد التي ستدفع بها':'Choose which cash notes you will pay with',{icon:cngIcon('cash')});return;}cashNote=cashChoice.value;}
-            const verifiedItems=[];for(const item of cart){const entry=Object.entries(cngCatalog).find(([key,p])=>p&&String(p.id)===String(item.id));if(!entry||Number(entry[1].price)!==Number(item.price)||entry[1].soldOut===true||entry[1].customerUnavailable===true||!Number.isInteger(Number(item.qty))||Number(item.qty)<1||Number(item.qty)>99){showToast('An item changed. Refresh the menu and check your cart.');return;}verifiedItems.push({id:entry[1].id,productKey:entry[0],name:String(entry[1].name||item.name),price:Number(entry[1].price),qty:Number(item.qty),note:String(item.note||'')});}if(!verifiedItems.length)return;
+            const verifiedItems=[];for(const item of cart){const entry=Object.entries(cngCatalog).find(([key,p])=>p&&String(p.id)===String(item.id));if(!entry||Number(entry[1].price)!==Number(item.price)||entry[1].soldOut===true||entry[1].customerUnavailable===true||!Number.isInteger(Number(item.qty))||Number(item.qty)<1||Number(item.qty)>99){showToast('An item changed. Refresh the menu and check your cart.');return;}verifiedItems.push({id:entry[1].id,productKey:entry[0],name:String(entry[1].name||item.name),price:Number(entry[1].price),qty:Number(item.qty),note:String(item.note||''),...(item.flavour?{flavour:String(item.flavour)}:{})});}if(!verifiedItems.length)return;
             let btn = document.getElementById('btnPlaceOrder'); btn.innerText = "Processing..."; btn.disabled = true;
             let orderNote = (document.getElementById('checkoutOrderNote')?.value || '').trim();
             let total = cart.reduce((s, c) => s + (c.price * c.qty), 0); let cashierInfo = car ? `Car: ${car} (${name})` : `Walk-in: ${name}`; let tNow = Date.now();
             await cngCustomerReady;
             const deliveryDetails=window.cngDeliveryDetails();
             const guestUid=cngCustomerUid||cngGetCustomerDeviceId();
-            let orderData = { ...deliveryDetails, ownerUid:guestUid, id: tNow, time: new Date().toLocaleTimeString(), items: verifiedItems, total: total, cashier: cashierInfo, customerPhone: phone, customerPhoneMasked:cngMaskPhone(phone), customerDeviceId:cngGetCustomerDeviceId(), contactExpiresAt:tNow+(24*60*60*1000), privacyVersion:1, carNumber: car || "", timestamp: tNow, status: 'new', orderSource: 'customer', source: 'whatsapp', customerName: name, customerNote: orderNote, paymentMethod: paymentMethod, cashNote: cashNote };
+            let orderData = { ...deliveryDetails, ownerUid:guestUid, id: tNow, time: new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true}), items: verifiedItems, total: total, cashier: cashierInfo, customerPhone: phone, customerPhoneMasked:cngMaskPhone(phone), customerDeviceId:cngGetCustomerDeviceId(), contactExpiresAt:tNow+(24*60*60*1000), privacyVersion:1, carNumber: car || "", timestamp: tNow, status: 'new', orderSource: 'customer', source: 'whatsapp', customerName: name, customerNote: orderNote, paymentMethod: paymentMethod, cashNote: cashNote };
             // Save to Firebase (guest identity satisfies the rules: password
             // provider, ownerUid === auth.uid, key === uid_id). If the save
             // fails, the WhatsApp order still goes through below.
@@ -1927,7 +1980,7 @@ const db={ref:cngCustomerRef};
                 if(el)el.innerText = diff<=0?"00:00":(Math.floor(diff/60000).toString().padStart(2,'0')+':'+Math.floor((diff%60000)/1000).toString().padStart(2,'0'));
                 var msg=document.getElementById('cngEtaMsg'); if(msg)msg.innerText=cngEtaMessage(diff,waitMin,ful);
                 var bar=document.getElementById('cngEtaBar'); if(bar)bar.style.width=Math.min(100,Math.max(0,((total-Math.max(0,diff))/total)*100))+'%';
-                if(diff<=0)clearInterval(etaInterval);
+                if(diff<=0){clearInterval(etaInterval);try{if(window.cngMaybeShowReceivedPopup&&window.cngLastPlacedOrder)window.cngMaybeShowReceivedPopup(window.cngLastPlacedOrder);}catch(e){}}
             };
             tick();
             etaInterval = setInterval(tick, 1000);
@@ -2068,8 +2121,15 @@ const db={ref:cngCustomerRef};
         function applyTranslations() {
             document.documentElement.dir = isArabic ? 'rtl' : 'ltr'; document.documentElement.setAttribute('translate','no'); document.documentElement.classList.add('notranslate'); document.documentElement.lang = isArabic ? 'ar' : 'en'; document.documentElement.classList.toggle('lang-ar', isArabic); document.title = isArabic ? 'كوب أند جو | Cup And Go | منيو وطلب أونلاين' : 'Cup And Go | Online Order | Saudi Arabia'; document.getElementById('langBtn').innerText = isArabic ? 'English' : 'عربي';
             let t = dict[isArabic ? 'ar' : 'en'];
-            if(isArabic) { document.getElementById('shopName').innerText = t.shopName; }
-            else { db.ref('/publicSettings/shopName').once('value', s => { document.getElementById('shopName').innerText = s.val() || t.shopName; }); }
+            /* FIX BATCH 7.1a-2 — the name is set SYNCHRONOUSLY from the language dict in
+               BOTH modes (Arabic: 'كوب آند جو', English: 'Cup And Go'), so the toggle is
+               instant even if Firebase is slow or offline. The async Firebase read only
+               overrides the English name when the admin set a custom shop name, and it
+               is guarded so a late callback can never overwrite the Arabic name after
+               the user toggles back. Previously the English name was set ONLY inside
+               the async callback, so it stayed stale Arabic whenever the read lagged. */
+            document.getElementById('shopName').innerText = t.shopName;
+            if(!isArabic) { db.ref('/publicSettings/shopName').once('value', s => { var v=s&&s.val(); if(v && !isArabic) document.getElementById('shopName').innerText = v; }); }
             const setText=(id,v)=>{const e=document.getElementById(id);if(e)e.innerText=v}; const setPH=(id,v)=>{const e=document.getElementById(id);if(e)e.placeholder=v}; document.getElementById('lblPreferences') && (document.getElementById('lblPreferences').innerText=t.pref); document.getElementById('lblSpecialNote') && (document.getElementById('lblSpecialNote').innerText=t.note); setPH('sheetSpecialNote',t.phNote); if(document.getElementById('btnAddFinal')) document.getElementById('btnAddFinal').innerHTML = `${t.addFinal || (isArabic ? 'أضف إلى السلة - ' : 'Add to Cart - ')}<span id="sheetTotalPrice">${document.getElementById('sheetTotalPrice')?.innerText||'0.00'}</span> SR`; document.getElementById('lblYourOrder').innerText = t.orderTitle; document.getElementById('custName').placeholder = t.phName; document.getElementById('custPhone').placeholder = t.phPhone; document.getElementById('carNumber').placeholder = t.phCar; document.getElementById('btnPlaceOrder').innerHTML = cngIcon('chat')+' '+t.confirm; setText('lblMyOrders',t.myOrders); setText('lblHistory',t.history); setPH('trackPhone',t.phTrack); document.getElementById('lblNotif').innerText = t.notifTit; document.getElementById('navHome').innerText = t.navHome; setText('navCart',t.navCart); document.getElementById('navAbout').innerText = t.navAbout;   document.getElementById('aboutDesc').innerText = t.aboutDesc; document.getElementById('promoTitle').innerText = t.promoTit; document.getElementById('promoDesc').innerText = t.promoDesc; document.getElementById('succTitle').innerText = t.succTit; document.getElementById('succMsg').innerText = t.succMsg; document.getElementById('lblEta').innerText = t.lblEta; document.getElementById('lblMin').innerText = t.lblMin; document.getElementById('btnTrackNow').innerText = t.btnTrackNow; document.getElementById('btnPromoCont').innerText = t.btnPromoCont; setText('exploreMenuLabel',t.exploreMenu); setText('tapCategoryLabel',t.tapCategory); setText('lblReadyAlert',t.readyTit); setText('lblReadySub',t.readySub);
             document.getElementById('tagIce').innerText = t.tagIce; document.getElementById('tagHot').innerHTML = cngIcon('flame')+' '+t.tagHot; document.getElementById('tagCold').innerHTML = cngIcon('snowflake')+' '+t.tagCold;
             
@@ -2392,18 +2452,33 @@ html.lang-ar .profile-page-wrap{text-align:right!important}html.lang-ar .profile
 }
 </style>
 <script id="cng-v9-name-lock">
+/* FIX BATCH 7.1a — the shop name follows the CURRENT language (menu-style); it is
+   NOT locked to English. Root cause of the English name in Arabic mode: this old
+   lock forced textContent='Cup And Go' on load + via a MutationObserver that
+   reverted ANY change — so applyTranslations' Arabic "كوب آند جو" was instantly
+   undone. The dict already has the right Arabic name; this lock now enforces
+   the language-appropriate name instead. */
 (function(){
-  function keepFullShopName(){
-    const el=document.getElementById('shopName');
-    if(el) el.textContent='Cup And Go';
+  function cngShopNameForLang(){
+    try{
+      var ar=document.documentElement.getAttribute('lang')==='ar'||document.documentElement.dir==='rtl';
+      if(ar) return 'كوب آند جو';
+      var st=window.__latestCustomerSettings||{};
+      return st.shopName||'Cup And Go';
+    }catch(e){ return 'Cup And Go'; }
   }
-  keepFullShopName();
-  setTimeout(keepFullShopName,100);
-  setTimeout(keepFullShopName,600);
+  window.cngShopNameForLang=cngShopNameForLang;
+  function keepShopName(){
+    var el=document.getElementById('shopName');
+    if(el){ var want=cngShopNameForLang(); if(el.textContent!==want) el.textContent=want; }
+  }
+  keepShopName();
+  setTimeout(keepShopName,100);
+  setTimeout(keepShopName,600);
   if(window.MutationObserver){
-    const el=document.getElementById('shopName');
+    var el=document.getElementById('shopName');
     if(el){
-      new MutationObserver(()=>{if(el.textContent.trim()!=='Cup And Go')el.textContent='Cup And Go';})
+      new MutationObserver(function(){ keepShopName(); })
         .observe(el,{childList:true,characterData:true,subtree:true});
     }
   }
@@ -2460,7 +2535,7 @@ html.lang-ar .profile-page-wrap{text-align:right!important}html.lang-ar .profile
      [...actions.children].forEach((el,i)=>{ if(i>2) el.remove(); });
    }
    const n=document.getElementById('shopName');
-   if(n)n.textContent='Cup And Go';
+   if(n)n.textContent=(window.cngShopNameForLang?window.cngShopNameForLang():'Cup And Go');
  }
  fixHeader();
  document.addEventListener('DOMContentLoaded',fixHeader);
@@ -2599,7 +2674,7 @@ html.lang-ar .profile-page-wrap{text-align:right!important}html.lang-ar .profile
 }
 .modal{
   background:rgba(17,24,39,.38)!important;
-  backdrop-filter:blur(13px)!important;
+  -webkit-backdrop-filter: blur(13px)!important;backdrop-filter:blur(13px)!important;
   -webkit-backdrop-filter:blur(13px)!important;
 }
 .modal .modal-box,
@@ -2697,7 +2772,7 @@ html.lang-ar .profile-page-wrap{text-align:right!important}html.lang-ar .profile
 /* Ready popup: same clean visual language */
 .ready-popup{
   background:rgba(17,24,39,.38)!important;
-  backdrop-filter:blur(13px)!important;
+  -webkit-backdrop-filter: blur(13px)!important;backdrop-filter:blur(13px)!important;
   -webkit-backdrop-filter:blur(13px)!important;
 }
 .ready-box{
@@ -2839,7 +2914,7 @@ body.cng-modal-open{overflow:hidden!important}
   background:rgba(255,255,255,.97)!important;
   border:1px solid #e7eaf0!important;
   box-shadow:0 14px 38px rgba(20,27,43,.14)!important;
-  backdrop-filter:blur(20px)!important;
+  -webkit-backdrop-filter: blur(20px)!important;backdrop-filter:blur(20px)!important;
   -webkit-backdrop-filter:blur(20px)!important;
   overflow:visible!important;
 }
@@ -3035,7 +3110,7 @@ body{
   background:rgba(255,255,255,.98)!important;
   border:1px solid #e7eaf0!important;
   box-shadow:0 16px 38px rgba(18,26,43,.15)!important;
-  backdrop-filter:blur(22px)!important;
+  -webkit-backdrop-filter: blur(22px)!important;backdrop-filter:blur(22px)!important;
   -webkit-backdrop-filter:blur(22px)!important;
   overflow:visible!important;
   display:flex!important;
@@ -3558,6 +3633,57 @@ html.lang-ar .cng-product-badges{left:auto;right:8px}
 @media(max-width:370px){.cng-suggestion-grid{grid-template-columns:1fr}.cng-menu-tools{margin-left:8px;margin-right:8px}.cng-detail-meta{grid-template-columns:1fr}}
 </style>
 
+<script id="cng-flavours">
+/* FIX BATCH 7.6 — flavour choice for Mojito + Code Red ONLY (Mojito Special NOT
+   included). The flavour is stored as a KEY on the cart item and travels with
+   the order: cart, WhatsApp message (English), history, re-order, admin. */
+window.CNG_FLAVOURS=[
+ {key:'blue-raspberry',en:'Blue Raspberry',ar:'توت أزرق',color:'#2563eb'},
+ {key:'bubble-gum-cherry',en:'Bubble Gum Cherry',ar:'علكة الكرز',color:'#ec4899'},
+ {key:'strawberry',en:'Strawberry',ar:'فراولة',color:'#ef4444'},
+ {key:'red-raspberry',en:'Red Raspberry',ar:'توت أحمر',color:'#dc2626'},
+ {key:'green-apple',en:'Green Apple',ar:'تفاح أخضر',color:'#22c55e'},
+ {key:'black-grape',en:'Black Grape',ar:'عنب أسود',color:'#7c3aed'},
+ {key:'grenadine',en:'Grenadine',ar:'غرينادين',color:'#be123c'},
+ {key:'peach',en:'Peach',ar:'خوخ',color:'#fb923c'}
+];
+window.cngNormProductName=function(n){return String(n||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\bcode rad\b/g,'code red');};
+window.cngIsFlavourItem=function(p){if(!p)return false;var n=window.cngNormProductName(p.name||p.nameEn);return n==='mojito'||n==='code red';};
+window.cngFlavourByKey=function(k){var f=null;try{f=(window.CNG_FLAVOURS||[]).find(function(x){return x.key===String(k);})||null;}catch(e){}return f;};
+window.cngFlavourName=function(k){var f=window.cngFlavourByKey(k);if(!f)return String(k||'');return document.documentElement.dir==='rtl'?f.ar:f.en;};
+window.cngFlavourNameEn=function(k){var f=window.cngFlavourByKey(k);return f?f.en:String(k||'');};
+window.cngFlavourDotHtml=function(k){var f=window.cngFlavourByKey(k);return '<span class="cng-flavour-dot" style="background:'+(f?f.color:'#cccccc')+'"></span>';};
+window.cngFlavourChipHtml=function(k){var f=window.cngFlavourByKey(k);if(!f)return '';var ar=document.documentElement.dir==='rtl';return '<div class="cng-cart-flavour">'+window.cngFlavourDotHtml(k)+'<span>'+(ar?f.ar:f.en)+'</span></div>';};
+/* The onclick JS for an add button: flavour items open the detail modal (flavour
+   choice first); everything else adds directly. */
+window.cngAddClick=function(p){var eid='';try{eid=encodeURIComponent(String(p.id));}catch(e){eid=String(p.id||'');}if(window.cngIsFlavourItem&&window.cngIsFlavourItem(p))return "cngOpenProductDetails('"+eid+"')";return "quickAddToCart('"+eid+"',this)";};
+window.cngDetailFlavour=null;
+window.cngRenderFlavourBox=function(){
+  var box=document.getElementById('cngFlavourBox');if(!box)return;
+  var p=null;
+  try{var id=window.detailProductId||'';if(id&&typeof menuProducts!=='undefined'&&menuProducts)p=menuProducts.find(function(x){return String(x.id)===String(id);});}catch(e){}
+  if(!p||!(window.cngIsFlavourItem&&window.cngIsFlavourItem(p))){box.hidden=true;box.innerHTML='';return;}
+  var ar=document.documentElement.dir==='rtl';
+  var sel=window.cngDetailFlavour||'';
+  var opts=window.CNG_FLAVOURS.map(function(f){
+    var name=ar?f.ar:f.en;
+    return '<button type="button" class="cng-flavour-opt'+(sel===f.key?' selected':'')+'" data-flavour="'+f.key+'" onclick="cngPickFlavour(\''+f.key+'\',this)"><span class="cng-flavour-dot" style="background:'+f.color+'"></span><span class="cng-flavour-name">'+name+'</span></button>';
+  }).join('');
+  box.innerHTML='<div class="cng-flavour-title">'+(ar?'اختر النكهة':'Choose a flavour')+'</div><div class="cng-flavour-grid">'+opts+'</div>'+(sel?'':'<div class="cng-flavour-hint">'+(ar?'اختر النكهة أولاً لإضافة الصنف':'Choose a flavour to add this item')+'</div>');
+  box.hidden=false;
+  var add=document.getElementById('cngDetailAdd');
+  if(add){add.textContent=(ar?'أضف · ':'Add · ')+Number(p.price||0).toFixed(2)+' ﷼';}
+};
+window.cngPickFlavour=function(key,btn){
+  window.cngDetailFlavour=key;
+  try{document.querySelectorAll('#cngFlavourBox .cng-flavour-opt').forEach(function(b){b.classList.toggle('selected',b.getAttribute('data-flavour')===key);});}catch(e){}
+  try{var hint=document.querySelector('#cngFlavourBox .cng-flavour-hint');if(hint)hint.style.display='none';}catch(e){}
+  try{
+    var add=document.getElementById('cngDetailAdd');
+    if(add){var p=null;try{var id=window.detailProductId||'';if(id&&typeof menuProducts!=='undefined'&&menuProducts)p=menuProducts.find(function(x){return String(x.id)===String(id);});}catch(e){}if(p){add.disabled=false;add.textContent=(document.documentElement.dir==='rtl'?'أضف · ':'Add · ')+Number(p.price||0).toFixed(2)+' ﷼';}}
+  }catch(e){}
+};
+</script>
 <script id="cng-customer-feature-pack-script">
 (function(){
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -3587,7 +3713,7 @@ html.lang-ar .cng-product-badges{left:auto;right:8px}
       document.getElementById('cngMenuSearch')?.addEventListener('input',()=>renderMenu());
     }
     if(!document.getElementById('cngProductDetailsModal')){
-      document.body.insertAdjacentHTML('beforeend',`<div class="modal notranslate" id="cngProductDetailsModal" translate="no" onclick="closeModalOverlay(event,'cngProductDetailsModal')"><div class="modal-box cng-product-details-box" onclick="event.stopPropagation()"><button class="cng-feature-close" onclick="closeModal('cngProductDetailsModal')">✕</button><div class="cng-product-details-image" id="cngDetailImage"></div><div class="cng-product-details-body"><h2 id="cngDetailName"></h2><p id="cngDetailDesc"></p><div class="cng-detail-meta" id="cngDetailMeta"></div><div class="cng-detail-actions"><button class="cng-detail-fav" id="cngDetailFav" onclick="cngToggleFavourite(detailProductId)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="cng-ico" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button><button class="cng-detail-add" id="cngDetailAdd" onclick="cngAddDetailProduct()"></button></div></div></div></div>`);
+      document.body.insertAdjacentHTML('beforeend',`<div class="modal notranslate" id="cngProductDetailsModal" translate="no" onclick="closeModalOverlay(event,'cngProductDetailsModal')"><div class="modal-box cng-product-details-box" onclick="event.stopPropagation()"><button class="cng-feature-close" onclick="closeModal('cngProductDetailsModal')">✕</button><div class="cng-product-details-image" id="cngDetailImage"></div><div class="cng-product-details-body"><h2 id="cngDetailName"></h2><p id="cngDetailDesc"></p><div class="cng-detail-meta" id="cngDetailMeta"></div><div class="cng-flavour-box" id="cngFlavourBox" hidden></div><div class="cng-detail-actions"><button class="cng-detail-fav" id="cngDetailFav" onclick="cngToggleFavourite(detailProductId)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="cng-ico" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button><button class="cng-detail-add" id="cngDetailAdd" onclick="cngAddDetailProduct()"></button></div></div></div></div>`);
     }
     if(!document.getElementById('cngCartSuggestions')) document.getElementById('checkoutList')?.insertAdjacentHTML('afterend','<div id="cngCartSuggestions"></div>');
     if(!document.getElementById('cngRepeatOrdersArea')) document.getElementById('pastOrdersArea')?.insertAdjacentHTML('beforebegin','<div id="cngRepeatOrdersArea"></div>');
@@ -3628,7 +3754,7 @@ html.lang-ar .cng-product-badges{left:auto;right:8px}
       const image=(p.icon&&String(p.icon).length>15)
         ? `<button type="button" class="item-img-wrap" onclick="cngOpenProductDetails('${id}')"><img src="${esc(p.icon)}" alt="${esc(name)}" class="item-img" loading="lazy" decoding="async"></button>`
         : `<button type="button" class="item-icon-fallback" onclick="cngOpenProductDetails('${id}')">${cngIcon('coffee')}</button>`;
-      grid.insertAdjacentHTML('beforeend',`<div class="item-card" style="position:relative;">${badgeHtml(p)}<button class="cng-favourite-btn ${favourites.has(keyOf(p))?'active':''}" onclick="cngToggleFavourite('${id}',event)">${cngIcon('heart')}</button>${image}<div class="item-info"><div class="item-name">${esc(name)}</div>${desc?`<div class="cng-item-desc">${esc(desc)}</div>`:''}${cngRatingRowHtml(p)}<div class="item-bottom"><div class="item-price">${Number(p.price||0).toFixed(2)} ﷼</div><button class="btn-add" ${sold?'disabled':''} onclick="quickAddToCart('${id}',this)">${sold?(isArabic?'نفد':'Sold out'):(isArabic?'+ إضافة':'+ Add')}</button></div></div></div>`);
+      grid.insertAdjacentHTML('beforeend',`<div class="item-card" style="position:relative;">${badgeHtml(p)}<button class="cng-favourite-btn ${favourites.has(keyOf(p))?'active':''}" onclick="cngToggleFavourite('${id}',event)">${cngIcon('heart')}</button>${image}<div class="item-info"><div class="item-name">${esc(name)}</div>${desc?`<div class="cng-item-desc">${esc(desc)}</div>`:''}${cngRatingRowHtml(p)}<div class="item-bottom"><div class="item-price">${Number(p.price||0).toFixed(2)} ﷼</div><button class="btn-add" ${sold?'disabled':''} onclick="${window.cngAddClick(p)}">${sold?(isArabic?'نفد':'Sold out'):(isArabic?'+ إضافة':'+ Add')}</button></div></div></div>`);
     });
   }
   function enhancedRenderMenu(){
@@ -3659,18 +3785,18 @@ html.lang-ar .cng-product-badges{left:auto;right:8px}
     const ing=isArabic?(p.ingredientsAr||p.ingredientsEn):(p.ingredientsEn||p.ingredientsAr);if(ing)meta.push([isArabic?'المكونات':'Ingredients',ing]);
     const alg=isArabic?(p.allergensAr||p.allergensEn):(p.allergensEn||p.allergensAr);if(alg)meta.push([isArabic?'مسببات الحساسية':'Allergens',alg]);
     document.getElementById('cngDetailMeta').innerHTML=meta.map(x=>`<div><b>${esc(x[0])}</b>${esc(x[1])}</div>`).join('')+cngRatingRowHtml(p);
-    const add=document.getElementById('cngDetailAdd');add.disabled=unavailable(p);add.textContent=unavailable(p)?(isArabic?'نفد مؤقتاً':'Sold out'):(isArabic?`أضف · ${Number(p.price||0).toFixed(2)} ﷼`:`Add · ${Number(p.price||0).toFixed(2)} ﷼`);updateDetailFavourite();openModal('cngProductDetailsModal');
+    const add=document.getElementById('cngDetailAdd');window.cngDetailFlavour=null;if(window.cngRenderFlavourBox)window.cngRenderFlavourBox();var _isFlav=(typeof window.cngIsFlavourItem==='function'&&window.cngIsFlavourItem(p));add.disabled=unavailable(p)||_isFlav;add.textContent=unavailable(p)?(isArabic?'نفد مؤقتاً':'Sold out'):(isArabic?`أضف · ${Number(p.price||0).toFixed(2)} ﷼`:`Add · ${Number(p.price||0).toFixed(2)} ﷼`);updateDetailFavourite();openModal('cngProductDetailsModal');
   };
-  window.cngAddDetailProduct=function(){const p=menuProducts.find(x=>keyOf(x)===detailProductId);if(!p||unavailable(p))return;quickAddToCart(encodeURIComponent(detailProductId),document.getElementById('cngDetailAdd'));closeModal('cngProductDetailsModal');};
+  window.cngAddDetailProduct=function(){const p=menuProducts.find(x=>keyOf(x)===detailProductId);if(!p||unavailable(p))return;if(window.cngIsFlavourItem&&window.cngIsFlavourItem(p)&&!window.cngDetailFlavour)return;quickAddToCart(encodeURIComponent(detailProductId),document.getElementById('cngDetailAdd'),window.cngDetailFlavour||'');closeModal('cngProductDetailsModal');};
   const baseQuickAdd=window.quickAddToCart;
-  window.quickAddToCart=function(id,btn){let raw='';try{raw=decodeURIComponent(String(id))}catch(e){raw=String(id)}const p=menuProducts.find(x=>keyOf(x)===raw);if(!p)return;if(unavailable(p)){showToast(isArabic?'هذا الصنف غير متوفر حالياً':'This item is currently unavailable');return;}baseQuickAdd(p.id,btn);};
+  window.quickAddToCart=function(id,btn,flavour){let raw='';try{raw=decodeURIComponent(String(id))}catch(e){raw=String(id)}const p=menuProducts.find(x=>keyOf(x)===raw);if(!p)return;if(unavailable(p)){showToast(isArabic?'هذا الصنف غير متوفر حالياً':'This item is currently unavailable');return;}/* FIX BATCH 7.6 — safety net: a flavour item without a chosen flavour opens the detail modal instead of adding. */if(!flavour&&window.cngIsFlavourItem&&window.cngIsFlavourItem(p)){window.cngOpenProductDetails(encodeURIComponent(raw));return;}baseQuickAdd(p.id,btn,flavour);};
   function injectCartSuggestions(){if(!document.getElementById('cngCartSuggestions'))document.getElementById('checkoutList')?.insertAdjacentHTML('afterend','<div id="cngCartSuggestions"></div>');}
   function renderSuggestions(){
-    injectCartSuggestions();const box=document.getElementById('cngCartSuggestions');if(!box)return;if(!cart.length){const recs=menuProducts.filter(p=>!unavailable(p)).sort((a,b)=>((b.isPopular?2:0)+(b.isOffer?1:0))-((a.isPopular?2:0)+(a.isOffer?1:0))).slice(0,8);if(!recs.length){box.innerHTML='';return;}box.innerHTML=`<div class="cng-cart-suggestions"><h4>${isArabic?'اطلب هذه الأصناف':'Order these'}</h4><div class="cng-suggestion-grid">${recs.map(p=>`<div class="cng-suggestion cng-suggestion-rec">${p.icon&&String(p.icon).length>15?`<img src="${esc(p.icon)}" alt="">`:'<span>'+cngIcon('coffee')+'</span>'}<div class="cng-rec-info"><span class="cng-rec-name">${esc(displayName(p))}</span><span class="cng-rec-price">${Number(p.price||0).toFixed(2)} ﷼</span></div><button onclick="quickAddToCart('${encodeURIComponent(keyOf(p))}',this)">${isArabic?'+ إضافة':'+ Add'}</button></div>`).join('')}</div></div>`;return;}
+    injectCartSuggestions();const box=document.getElementById('cngCartSuggestions');if(!box)return;if(!cart.length){const recs=menuProducts.filter(p=>!unavailable(p)).sort((a,b)=>((b.isPopular?2:0)+(b.isOffer?1:0))-((a.isPopular?2:0)+(a.isOffer?1:0))).slice(0,8);if(!recs.length){box.innerHTML='';return;}box.innerHTML=`<div class="cng-cart-suggestions"><h4>${isArabic?'اطلب هذه الأصناف':'Order these'}</h4><div class="cng-suggestion-grid">${recs.map(p=>`<div class="cng-suggestion cng-suggestion-rec">${p.icon&&String(p.icon).length>15?`<img src="${esc(p.icon)}" alt="">`:'<span>'+cngIcon('coffee')+'</span>'}<div class="cng-rec-info"><span class="cng-rec-name">${esc(displayName(p))}</span><span class="cng-rec-price">${Number(p.price||0).toFixed(2)} ﷼</span></div><button onclick="${window.cngAddClick(p)}" class="cng-sug-add">${isArabic?'+ إضافة':'+ Add'}</button></div>`).join('')}</div></div>`;return;}
     const ids=new Set(cart.map(x=>String(x.id)));const cats=new Set(cart.map(x=>menuProducts.find(p=>keyOf(p)===String(x.id))?.category).filter(Boolean));
     const picks=menuProducts.filter(p=>!ids.has(keyOf(p))&&!unavailable(p)).sort((a,b)=>(cats.has(b.category)?3:0)+(b.isPopular?2:0)+(b.isOffer?1:0)-((cats.has(a.category)?3:0)+(a.isPopular?2:0)+(a.isOffer?1:0))).slice(0,2);
     if(!picks.length){box.innerHTML='';return;}
-    box.innerHTML=`<div class="cng-cart-suggestions"><h4>${isArabic?'قد يعجبك أيضاً':'You may also like'}</h4><div class="cng-suggestion-grid">${picks.map(p=>`<div class="cng-suggestion">${p.icon&&String(p.icon).length>15?`<img src="${esc(p.icon)}" alt="">`:'<span>'+cngIcon('coffee')+'</span>'}<span>${esc(displayName(p))}</span><button onclick="quickAddToCart('${encodeURIComponent(keyOf(p))}',this)">+</button></div>`).join('')}</div></div>`;
+    box.innerHTML=`<div class="cng-cart-suggestions"><h4>${isArabic?'قد يعجبك أيضاً':'You may also like'}</h4><div class="cng-suggestion-grid">${picks.map(p=>`<div class="cng-suggestion">${p.icon&&String(p.icon).length>15?`<img src="${esc(p.icon)}" alt="">`:'<span>'+cngIcon('coffee')+'</span>'}<span>${esc(displayName(p))}</span><button onclick="${window.cngAddClick(p)}" class="cng-sug-add">+</button></div>`).join('')}</div></div>`;
   }
   const baseRenderCart=window.renderCartTab||renderCartTab;
   window.renderCartTab=function(){baseRenderCart();renderSuggestions();};
@@ -3684,7 +3810,7 @@ html.lang-ar .cng-product-badges{left:auto;right:8px}
   window.cngUpdateWhatsAppConfirmButton=function(){};
   window.cngShareLastOrderWhatsApp=function(){const o=window.cngLastPlacedOrder;if(o&&typeof window.cngOpenWhatsAppOrder==='function')window.cngOpenWhatsAppOrder(o);};
   const baseToggle=window.toggleLanguage;
-  window.toggleLanguage=function(){baseToggle();setTimeout(()=>{updateFeatureLanguage();enhancedRenderMenu();renderSuggestions();loadRepeatOrders();},0);};
+  window.toggleLanguage=function(){baseToggle();setTimeout(()=>{updateFeatureLanguage();enhancedRenderMenu();renderSuggestions();loadRepeatOrders();if(typeof window.cngRenderFlavourBox==='function')window.cngRenderFlavourBox();},0);};
   injectUI();window.cngLastPlacedOrder=null;try{window.cngLastPlacedOrder=JSON.parse(localStorage.getItem('cng_last_order')||'null')}catch(e){}window.cngUpdateWhatsAppConfirmButton();
   window.renderMenu=enhancedRenderMenu;enhancedRenderMenu();setTimeout(function(){if(!window.cngProductsLoaded){window.cngProductsLoaded=true;try{enhancedRenderMenu();}catch(e){}}},15000);
 })();
@@ -3811,9 +3937,72 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
 })();
 </script>
 <style id="cng-professional-order-theme">
-html.cng-returning #splash-screen{display:none!important}
+/* FIX BATCH 7.4 — returning loads KEEP the intro as a loading cover (menu-style); it is no longer hidden by CSS. cngHideIntro lifts it once the menu data is ready (600ms min on refresh, 6s max fallback). No welcome/customer popup on refresh. */
 :root{--cng-accent:#783344;--cng-soft:#f6edef}.header{background:linear-gradient(135deg,#fff,#faf3f1)!important;border-bottom:1px solid #eadde0!important;box-shadow:0 5px 22px #7833440c!important;border-radius:0 0 22px 22px!important;overflow:visible!important}.header .shop-title,#shopName{color:var(--cng-accent)!important}.header .greeting-msg,.header .live-clock{color:#8e6a73!important}.header .nav-icon-btn,.header .lang-btn{background:#f4e9ec!important;color:var(--cng-accent)!important;border-color:#ead8de!important}.header .shop-logo{background:transparent!important;box-shadow:none!important}.btn-confirm-add,.home-menu-cta{background:var(--cng-accent)!important;color:#fff!important}.co-account-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 18px 4px;padding:12px 14px;background:#fff;border:1px solid #ecdfe3;border-radius:18px;color:#783344}.co-account-bar small{display:block;font-size:10px;color:#968088;margin-top:3px}.co-account-bar b{font-size:12px}.co-account-bar button{background:#783344;color:#fff;border:0;border-radius:12px;padding:11px 15px;font-family:inherit;font-weight:800;min-height:42px;font-size:11px}.cng-account-entry{display:none!important}.co-delivery{padding:16px;border:1px solid #e8dce0;border-radius:20px;background:#fff;margin:12px 0;color:#342c30}.co-delivery h4{font-size:13px;margin:0 0 12px}.co-methods{display:grid;grid-template-columns:1fr 1fr;gap:8px}.co-methods label{cursor:pointer;border:1px solid #e9e1e4;border-radius:13px;padding:12px;font-size:12px;display:flex;gap:8px;align-items:center}.co-methods label:has(input:checked){background:#f6edef;border-color:#783344;color:#783344}.co-location-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.co-location-actions button,.co-map-btn{border:1px solid #e8dce0;border-radius:12px;padding:11px;background:#f9f5f6;color:#783344;font:700 11px inherit;cursor:pointer;min-height:42px}.co-delivery textarea{width:100%;resize:vertical;min-height:75px;border:1px solid #e9e1e4;border-radius:12px;background:#fcfafb;padding:11px;font-family:inherit;color:#342c30;margin:8px 0}.co-location-status{font-size:11px;color:#755963;line-height:1.65}.co-location-preview{display:block;border-radius:14px;margin:10px 0;padding:12px;background:#f6edef;color:#783344;text-decoration:none;font-size:12px}.co-share-panel{border:1px solid #e8dce0;background:#fff;border-radius:18px;padding:14px;margin-top:12px;color:#342c30;text-align:start}.co-share-panel a{display:block;background:#218b59;color:white;padding:13px;border-radius:12px;text-decoration:none;font-size:12px;font-weight:800;text-align:center;margin:10px 0}.co-share-panel small{font-size:10px;color:#887680;line-height:1.6;display:block}.co-map-dialog{position:fixed;inset:0;z-index:2147483100;background:#1e0d16aa;display:grid;place-items:center;padding:16px}#coLocationPreview[hidden],.co-share-panel[hidden],#coShareShop[hidden],.co-map-dialog[hidden],#cngSessionBoot[hidden],#coDeliveryFields[hidden]{display:none!important}.co-map-box{width:100%;max-width:540px;border-radius:22px;background:#fff;padding:16px;color:#342c30}.co-map-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:13px}.co-map-head button{border:0;background:#f6edef;color:#783344;border-radius:10px;padding:9px 13px}#coMapCanvas{height:min(50vh,420px);border-radius:16px;background:#f6edef}.co-map-caption{font-size:11px;color:#806873;line-height:1.5;margin:12px 0}#coMapConfirm{width:100%;background:#783344;color:#fff}#cngSessionBoot{position:fixed;inset:0;z-index:2147483500;display:grid;place-items:center;background:#faf6f5;color:#783344}.co-boot-card{text-align:center;padding:30px}.co-boot-logo{font-size:38px;margin-bottom:16px}.co-boot-card b{font-size:20px;display:block}.co-boot-card p{font-size:12px;color:#937b84}.co-dots{display:flex;justify-content:center;gap:8px;margin:22px 0}.co-dots span{width:8px;height:8px;background:#783344;border-radius:50%;animation:co-dot .95s infinite ease-in-out}.co-dots span:nth-child(2){animation-delay:.16s}.co-dots span:nth-child(3){animation-delay:.32s}@keyframes co-dot{0%,70%,100%{opacity:.3;transform:translateY(0)}35%{opacity:1;transform:translateY(-7px)}}#cngAccount{background:#27101c88!important}#cngAccount .account-actions button{background:#f6edef!important;color:#783344!important}#cngAccount input:focus{outline:2px solid #c699a7;outline-offset:1px}@media(prefers-reduced-motion:reduce){.co-dots span{animation:none;opacity:.65}}
 </style>
+<style id="cng-flavours-style">
+/* FIX BATCH 7.6 — flavour choice (Mojito + Code Red only). Round colour dots. */
+.cng-flavour-box{margin:12px 0 4px}
+.cng-flavour-box[hidden]{display:none}
+.cng-flavour-title{font-size:12px;font-weight:800;color:#783344;margin-bottom:8px}
+.cng-flavour-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cng-flavour-opt{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1.5px solid #e9e1e4;border-radius:12px;background:#fff;color:#342c30;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;text-align:start;min-height:42px}
+.cng-flavour-opt.selected{border-color:#783344;background:#f6edef;color:#783344}
+.cng-flavour-dot{width:18px;height:18px;border-radius:50%!important;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(0,0,0,.10)}
+.cng-flavour-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cng-flavour-hint{font-size:11px;color:#8e6a73;margin-top:8px}
+.cng-cart-flavour{display:flex;align-items:center;gap:6px;font-size:11px;color:#783344;margin-top:4px;font-weight:700}
+.cng-cart-flavour .cng-flavour-dot{width:12px;height:12px}
+</style>
+
+<style id="cng-profile-social-style">
+/* FIX BATCH 7.8 — social row below About: round glass buttons, maroon icons. */
+.cng-profile-social{display:flex;justify-content:center;gap:12px;padding:6px 0 26px}
+.cng-social-btn{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border:1px solid rgba(120,51,68,.28);box-shadow:0 8px 22px rgba(42,15,22,.12);color:#783344;text-decoration:none}
+.cng-social-btn:active{transform:scale(.94)}
+.cng-social-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.cng-social-btn[hidden]{display:none}
+</style>
+<script id="cng-profile-social">
+/* FIX BATCH 7.8 — social links below About, from the SAME source as the website
+   (/website/config), with the website's exact URL-building logic:
+   location = config.locationUrl as-is; whatsapp = digits -> wa.me/N;
+   instagram/tiktok = full URL as-is, or handle -> base + handle. Missing link
+   -> its icon stays hidden (never a dead icon). */
+(function(){
+  function socialUrl(v, base){ v=String(v||'').trim(); if(!v) return ''; return /^https?:\/\//i.test(v) ? v : base + v.replace(/^@/,''); }
+  function waUrl(v){ var n=String(v||'').replace(/\D/g,''); return n ? 'https://wa.me/'+n : ''; }
+  function apply(cfg){
+    cfg = cfg || {};
+    var map = [
+      ['cngSocialLoc', String(cfg.locationUrl||'')],
+      ['cngSocialWa', waUrl(cfg.whatsapp||'')],
+      ['cngSocialIg', socialUrl(cfg.instagram||'', 'https://instagram.com/')],
+      ['cngSocialTk', socialUrl(cfg.tiktok||'', 'https://www.tiktok.com/@')]
+    ];
+    map.forEach(function(pair){
+      var a = document.getElementById(pair[0]);
+      if(!a) return;
+      if(pair[1]){ a.href = pair[1]; a.hidden = false; }
+      else { a.removeAttribute('href'); a.hidden = true; }
+    });
+  }
+  var tries = 0;
+  function load(){
+    try{
+      if(typeof cngCustomerRawDb !== 'undefined' && cngCustomerRawDb){
+        cngCustomerRawDb.ref('/website/config').on('value', function(snap){
+          try{ apply(snap && snap.val ? snap.val() : null); }catch(e){}
+        });
+        return;
+      }
+    }catch(e){}
+    if(tries++ < 10) setTimeout(load, 800);
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load);
+  else load();
+})();
+</script>
 <script id="cng-customer-delivery-app">
 (function(){
  const tr=(en,ar)=>isArabic?ar:en;
@@ -3837,8 +4026,32 @@ html.cng-returning #splash-screen{display:none!important}
  /* Share panel removed: checkout opens WhatsApp directly with the full order. */
  function currentOrder(){let o=window.cngLastPlacedOrder;try{o=o||JSON.parse(localStorage.getItem('cng_last_order')||'null')}catch(e){}return o&&String(o.customerDeviceId||'')===String(cngGetCustomerDeviceId())?o:null;}
  function phone(raw){const p=String(raw||'').replace(/[٠-٩]/g,x=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(x))).replace(/\D/g,'');return /^05\d{8}$/.test(p)?'966'+p.slice(1):/^9665\d{8}$/.test(p)?p:'';}
- function cashNoteLabel(v){const s=String(v||'').trim().toLowerCase();if(s==='exact')return tr('Exact amount','المبلغ بالضبط');if(['500','200','100','50'].includes(s))return s+' ر.س';return '';}
- function message(o){const items=(o.items||[]).map(i=>{var nm=i.name;try{var pp=null;if(typeof menuProducts!=='undefined'&&menuProducts)pp=menuProducts.find(function(x){return String(x.id)===String(i.id);});if(!pp&&typeof cngCatalog!=='undefined'&&cngCatalog){var kk=Object.keys(cngCatalog).find(function(key){var v=cngCatalog[key];return v&&String(v.id)===String(i.id);});if(kk)pp=cngCatalog[kk];}if(pp&&typeof displayName==='function')nm=displayName(pp);}catch(e){}return i.qty+' × '+nm;}).join('\n');const pay=o.paymentMethod==='Card'?tr('Card','بطاقة'):tr('Cash','نقداً');const cn=o.paymentMethod==='Cash'&&o.cashNote?' ('+cashNoteLabel(o.cashNote)+')':'';const tm=o.time||new Date(Number(o.timestamp)||Number(o.id)).toLocaleTimeString();return (isArabic?'طلب كوب آند جو':'Cup And Go order')+'\n#'+o.id+'\n'+items+'\n'+tr('Total: ','الإجمالي: ')+Number(o.total||0).toFixed(2)+' ﷼\n'+tr('Name: ','الاسم: ')+(o.customerName||'')+'\n'+tr('Mobile: ','الجوال: ')+(o.customerPhone||'')+'\n'+(o.fulfillment==='delivery'?tr('Delivery','توصيل')+'\n'+(o.deliveryAddress||'')+'\n'+mapURL(o.deliveryLocation):tr('Pickup at shop','استلام من المتجر'))+'\n'+tr('Payment: ','طريقة الدفع: ')+pay+cn+'\n'+tr('Time: ','الوقت: ')+tm;}
+ function cashNoteLabel(v){const s=String(v||'').trim().toLowerCase();if(s==='exact')return 'Exact amount';if(['500','200','100','50'].includes(s))return s+' SAR';return '';}
+ function message(o){
+   /* FIX BATCH 7.5 — the WhatsApp order message is ALWAYS in ENGLISH, whatever the
+      UI language is: the shop cannot read Arabic. Item names use the product's
+      English name (never displayName()), all labels are English. The customer's own
+      typed name / phone / address stay exactly as typed. */
+   function englishItemName(i){
+     try{
+       var pp=null;
+       if(typeof menuProducts!=='undefined'&&menuProducts)pp=menuProducts.find(function(x){return String(x.id)===String(i.id);});
+       if(!pp&&typeof cngCatalog!=='undefined'&&cngCatalog){var kk=Object.keys(cngCatalog).find(function(key){var v=cngCatalog[key];return v&&String(v.id)===String(i.id);});if(kk)pp=cngCatalog[kk];}
+       if(!pp&&typeof menuProducts!=='undefined'&&menuProducts)pp=menuProducts.find(function(x){return String(x.nameAr)===String(i.name)||String(x.name)===String(i.name);});
+       if(pp){
+         if(typeof englishProductName==='function')return englishProductName(pp);
+         return pp.nameEn||pp.name||i.name;
+       }
+     }catch(e){}
+     return i.name;
+   }
+   const items=(o.items||[]).map(function(i){return i.qty+' × '+englishItemName(i)+(i.flavour&&typeof window.cngFlavourNameEn==='function'?' — '+window.cngFlavourNameEn(i.flavour):'');}).join('\n');
+   const pay=o.paymentMethod==='Card'?'Card':'Cash';
+   const cn=o.paymentMethod==='Cash'&&o.cashNote?' ('+cashNoteLabel(o.cashNote)+')':'';
+   var tm=o.time||'';
+   try{ if(!tm) tm=new Date(Number(o.timestamp)||Number(o.id)).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); }catch(e){ tm=String(o.time||''); }
+   return 'Cup And Go order'+'\n#'+o.id+'\n'+items+'\n'+'Total: '+Number(o.total||0).toFixed(2)+' SAR\n'+'Name: '+(o.customerName||'')+'\n'+'Mobile: '+(o.customerPhone||'')+'\n'+(o.fulfillment==='delivery'?'Delivery'+'\n'+(o.deliveryAddress||'')+'\n'+mapURL(o.deliveryLocation):'Pickup at shop')+'\n'+'Payment: '+pay+cn+'\n'+'Time: '+tm;
+ }
  function openWhatsAppOrder(o){const s=window.__latestCustomerSettings||{};const p=phone(s.shopWhatsApp||s.ownerPhone);if(!p){showToast(isArabic?'لم يضف المتجر رقم واتساب بعد':'The shop has not added its WhatsApp number yet');return false;}window.open('https://wa.me/'+p+'?text='+encodeURIComponent(message(o)),'_blank','noopener');return true;}
  window.cngOpenWhatsAppOrder=openWhatsAppOrder;
  function updateShare(){}
@@ -3878,7 +4091,7 @@ body{
     radial-gradient(circle at 48% -90%,rgba(255,218,133,.20),transparent 55%),
     linear-gradient(145deg,var(--cng-wine3) 0%,var(--cng-wine) 40%,var(--cng-wine2) 100%)!important;
   box-shadow:0 18px 42px rgba(54,4,13,.23),inset 0 -1px 0 rgba(255,225,155,.25)!important;
-  backdrop-filter:blur(22px) saturate(135%)!important;
+  -webkit-backdrop-filter: blur(22px) saturate(135%)!important;backdrop-filter:blur(22px) saturate(135%)!important;
   -webkit-backdrop-filter:blur(22px) saturate(135%)!important;
 }
 .header::after{
@@ -3935,7 +4148,7 @@ body{
   width:calc(100% - 28px)!important;margin:0 14px 22px!important;min-height:58px!important;border-radius:20px!important;
   border:1px solid rgba(90,7,22,.12)!important;background:rgba(255,255,255,.82)!important;color:var(--cng-wine)!important;
   box-shadow:0 13px 28px rgba(63,43,36,.08),inset 0 1px 0 #fff!important;
-  backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;
+  -webkit-backdrop-filter: blur(18px)!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;
   font-family:inherit!important;font-weight:900!important
 }
 .home-menu-cta-icon{background:linear-gradient(145deg,#761024,#4e0614)!important;color:#fff7e8!important}
@@ -3945,7 +4158,7 @@ body{
   margin:18px 14px 16px!important;padding:9px!important;border-radius:24px!important;
   border:1px solid rgba(255,255,255,.94)!important;background:rgba(255,255,255,.84)!important;
   box-shadow:0 13px 28px rgba(63,43,36,.08),inset 0 1px 0 #fff!important;
-  backdrop-filter:blur(20px) saturate(140%)!important;-webkit-backdrop-filter:blur(20px) saturate(140%)!important
+  -webkit-backdrop-filter: blur(20px) saturate(140%)!important;backdrop-filter:blur(20px) saturate(140%)!important;-webkit-backdrop-filter:blur(20px) saturate(140%)!important
 }
 .cat-chip{
   min-height:46px!important;border-radius:16px!important;border:1px solid rgba(87,45,51,.10)!important;
@@ -3965,7 +4178,7 @@ body{
   border-radius:24px!important;border:1px solid rgba(255,255,255,.96)!important;
   background:rgba(255,255,255,.88)!important;color:var(--cng-ink)!important;
   box-shadow:0 14px 30px rgba(61,39,31,.10),inset 0 1px 0 #fff!important;
-  backdrop-filter:blur(16px) saturate(120%)!important;-webkit-backdrop-filter:blur(16px) saturate(120%)!important
+  -webkit-backdrop-filter: blur(16px) saturate(120%)!important;backdrop-filter:blur(16px) saturate(120%)!important;-webkit-backdrop-filter:blur(16px) saturate(120%)!important
 }
 .item-img-wrap{background:linear-gradient(180deg,#f5eee7,#efe5dc)!important;aspect-ratio:4/3!important;height:auto!important}
 .item-img{object-fit:contain!important;background:transparent!important}
@@ -3986,7 +4199,7 @@ body{
   padding:7px 6px!important;border-radius:26px!important;border:1px solid rgba(255,255,255,.98)!important;
   background:rgba(255,255,255,.86)!important;
   box-shadow:0 16px 34px rgba(61,39,31,.16),inset 0 1px 0 #fff!important;
-  backdrop-filter:blur(24px) saturate(145%)!important;-webkit-backdrop-filter:blur(24px) saturate(145%)!important
+  -webkit-backdrop-filter: blur(24px) saturate(145%)!important;backdrop-filter:blur(24px) saturate(145%)!important;-webkit-backdrop-filter:blur(24px) saturate(145%)!important
 }
 .nav-item{color:#6f6265!important;font-family:inherit!important;font-size:10px!important;text-shadow:none!important}
 .nav-item i svg{stroke:currentColor!important}
@@ -4013,7 +4226,7 @@ body{
 .btn-edit-profile,.btn-confirm-add{
   background:linear-gradient(145deg,#761024,#4e0614)!important;color:#fff8e9!important;border-color:rgba(232,197,116,.34)!important
 }
-.modal{background:rgba(38,19,23,.42)!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important}
+.modal{background:rgba(38,19,23,.42)!important;-webkit-backdrop-filter: blur(14px)!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important}
 .modal-box,.app-dialog-card{
   background:rgba(255,253,249,.97)!important;color:var(--cng-ink)!important;border:1px solid rgba(255,255,255,.98)!important;
   box-shadow:0 24px 60px rgba(43,17,20,.24)!important
@@ -4027,7 +4240,7 @@ body{
 }
 @supports (-webkit-touch-callout:none){
   body{background-attachment:scroll!important}
-  .header,.cat-slider,.item-card,.bottom-nav,.home-menu-cta{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .header,.cat-slider,.item-card,.bottom-nav,.home-menu-cta{-webkit-backdrop-filter: none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
   .cat-slider,.bottom-nav,.home-menu-cta{background:rgba(255,255,255,.95)!important}.item-card{background:#fff!important}
 }
 </style>
@@ -4041,7 +4254,7 @@ body{
   border:1px solid rgba(255,255,255,.98)!important;
   border-top:0!important;
   box-shadow:0 14px 34px rgba(65,44,37,.10),inset 0 1px 0 #fff!important;
-  backdrop-filter:blur(24px) saturate(145%)!important;
+  -webkit-backdrop-filter: blur(24px) saturate(145%)!important;backdrop-filter:blur(24px) saturate(145%)!important;
   -webkit-backdrop-filter:blur(24px) saturate(145%)!important;
 }
 .header::after{
@@ -4067,7 +4280,7 @@ body{
   border:1px solid rgba(90,7,22,.11)!important;
   color:var(--cng-wine)!important;
   box-shadow:0 7px 18px rgba(61,39,31,.07),inset 0 1px 0 #fff!important;
-  backdrop-filter:blur(16px)!important;
+  -webkit-backdrop-filter: blur(16px)!important;backdrop-filter:blur(16px)!important;
   -webkit-backdrop-filter:blur(16px)!important;
 }
 .live-clock{color:#8b7f82!important}
@@ -4103,7 +4316,7 @@ body{
   border:1px solid rgba(230,223,215,.95)!important;
   border-top:0!important;
   box-shadow:0 10px 28px rgba(74,49,39,.08),inset 0 1px 0 #fff!important;
-  backdrop-filter:blur(22px) saturate(125%)!important;
+  -webkit-backdrop-filter: blur(22px) saturate(125%)!important;backdrop-filter:blur(22px) saturate(125%)!important;
   -webkit-backdrop-filter:blur(22px) saturate(125%)!important;
 }
 .header::after{
@@ -4136,7 +4349,7 @@ body{
     inset 0 1px 0 rgba(255,255,255,.84),
     inset 0 -1px 0 rgba(255,255,255,.20),
     0 14px 32px rgba(72,48,40,.09)!important;
-  backdrop-filter:blur(28px) saturate(155%)!important;
+  -webkit-backdrop-filter: blur(28px) saturate(155%)!important;backdrop-filter:blur(28px) saturate(155%)!important;
   -webkit-backdrop-filter:blur(28px) saturate(155%)!important;
 }
 .header{border-top:0!important}
@@ -4149,7 +4362,7 @@ body{
   background:linear-gradient(145deg,rgba(255,255,255,.46),rgba(255,255,255,.18))!important;
   border-color:rgba(255,255,255,.68)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.86),0 7px 18px rgba(66,43,36,.07)!important;
-  backdrop-filter:blur(18px) saturate(145%)!important;
+  -webkit-backdrop-filter: blur(18px) saturate(145%)!important;backdrop-filter:blur(18px) saturate(145%)!important;
   -webkit-backdrop-filter:blur(18px) saturate(145%)!important;
 }
 .cat-chip.active,.nav-item.active i,.btn-add,.btn-confirm-add,.co-account-bar button{
@@ -4159,7 +4372,7 @@ body{
 .item-info{
   background:linear-gradient(145deg,rgba(255,255,255,.42),rgba(255,250,245,.18))!important;
   border-top:1px solid rgba(255,255,255,.58)!important;
-  backdrop-filter:blur(20px) saturate(145%)!important;
+  -webkit-backdrop-filter: blur(20px) saturate(145%)!important;backdrop-filter:blur(20px) saturate(145%)!important;
   -webkit-backdrop-filter:blur(20px) saturate(145%)!important;
 }
 .shop-title,.item-name,.home-menu-cta,.co-account-bar{color:#4f1421!important}
@@ -4169,7 +4382,7 @@ body{
 @supports (-webkit-touch-callout:none){
   .header,.cat-slider,.bottom-nav,.home-menu-cta,.co-account-bar,.co-my-orders,.item-card,.item-info,
   .shop-logo,.nav-icon-btn,.lang-btn,.cat-chip{
-    backdrop-filter:blur(22px) saturate(145%)!important;
+    -webkit-backdrop-filter: blur(22px) saturate(145%)!important;backdrop-filter:blur(22px) saturate(145%)!important;
     -webkit-backdrop-filter:blur(22px) saturate(145%)!important;
   }
 }
@@ -4186,7 +4399,7 @@ body{
     inset 1px 0 0 rgba(255,255,255,.20),
     inset 0 -1px 0 rgba(90,7,22,.035),
     0 12px 28px rgba(57,38,33,.08)!important;
-  backdrop-filter:blur(18px) saturate(180%) contrast(102%)!important;
+  -webkit-backdrop-filter: blur(18px) saturate(180%) contrast(102%)!important;backdrop-filter:blur(18px) saturate(180%) contrast(102%)!important;
   -webkit-backdrop-filter:blur(18px) saturate(180%)!important;
 }
 .header{border-top:0!important;background:rgba(246,252,255,.08)!important}
@@ -4205,13 +4418,13 @@ body{
   background:rgba(250,253,255,.16)!important;
   border:1px solid rgba(255,255,255,.56)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.74),0 6px 15px rgba(48,32,28,.055)!important;
-  backdrop-filter:blur(14px) saturate(175%)!important;
+  -webkit-backdrop-filter: blur(14px) saturate(175%)!important;backdrop-filter:blur(14px) saturate(175%)!important;
   -webkit-backdrop-filter:blur(14px) saturate(175%)!important;
 }
 .item-info{
   background:rgba(252,253,255,.13)!important;
   border-top:1px solid rgba(255,255,255,.50)!important;
-  backdrop-filter:blur(14px) saturate(165%)!important;
+  -webkit-backdrop-filter: blur(14px) saturate(165%)!important;backdrop-filter:blur(14px) saturate(165%)!important;
   -webkit-backdrop-filter:blur(14px) saturate(165%)!important
 }
 .cat-chip.active,.nav-item.active i,.btn-add,.btn-confirm-add,.co-account-bar button{
@@ -4419,7 +4632,7 @@ div.header{
     radial-gradient(circle at 48% -90%,rgba(255,218,133,.20),transparent 55%),
     linear-gradient(145deg,#7a1025 0%,#5a0716 40%,#2b0209 100%)!important;
   box-shadow:0 18px 42px rgba(54,4,13,.23),inset 0 -1px 0 rgba(255,225,155,.25)!important;
-  backdrop-filter:blur(22px) saturate(135%)!important;
+  -webkit-backdrop-filter: blur(22px) saturate(135%)!important;backdrop-filter:blur(22px) saturate(135%)!important;
   -webkit-backdrop-filter:blur(22px) saturate(135%)!important;
   border:0!important;border-radius:0 0 30px 30px!important;
   position:fixed!important;top:0!important;left:0!important;right:0!important;width:100%!important;z-index:950!important;
@@ -4427,7 +4640,7 @@ div.header{
 div.header::after{content:"";position:absolute;left:7%;right:7%;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,#e8c574,transparent);opacity:.85;pointer-events:none}
 .header #shopName,.header .shop-title{color:#fff!important;text-shadow:none!important}
 .header .greeting-msg{color:rgba(255,255,255,.88)!important;text-shadow:none!important}
-#cngNotifBtn,#langBtn{background:rgba(255,255,255,.075)!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;border:1px solid rgba(255,255,255,.23)!important;color:#fff!important;box-shadow:none!important}
+#cngNotifBtn,#langBtn{background:rgba(255,255,255,.075)!important;-webkit-backdrop-filter: blur(18px)!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;border:1px solid rgba(255,255,255,.23)!important;color:#fff!important;box-shadow:none!important}
 #cngNotifBtn svg{color:#fff!important}
 #langBtn{color:#fff!important}
 /* ===== FIX BATCH 6.11 — clock back, menu-style (absolute under the buttons, never in the flex flow) ===== */
@@ -4453,6 +4666,35 @@ div.header::after{content:"";position:absolute;left:7%;right:7%;bottom:-1px;heig
 .cng-rating-avg{font-size:11px;font-weight:800;color:#7d8595}
 .cng-product-badge.bestseller{background:#7a1025!important}
 .cng-customer-footer{margin-top:12px;text-align:center;font-size:10px;color:#a0a6b2}
+</style>
+<style id="cng-fix-v7">
+/* ===== FIX BATCH 7.1 — header brand block, exactly like the menu file ===== */
+/* The menu header is a plain flex row with NO direction locks: logo, then brand-copy
+   (name on top, greeting directly underneath, same inline start), then actions.
+   The old v15 "arabic-header-layout-lock" forced the header LTR + name left-aligned
+   while the greeting was RTL — so in Arabic mode the name floated in the middle of
+   a wide div and the greeting hugged the other edge. These rules undo those locks. */
+.header{display:flex!important;align-items:center!important;gap:12px!important;grid-template-columns:none!important;}
+.header-left{display:flex!important;align-items:center!important;gap:11px!important;flex:1 1 auto!important;min-width:0!important;direction:inherit!important;}
+.header .brand-copy{flex:1 1 auto!important;min-width:0!important;text-align:start!important;direction:inherit!important;}
+.header .brand-copy .shop-title,.header .brand-copy #shopName{text-align:start!important;direction:inherit!important;}
+.header .brand-copy .greeting-msg{text-align:start!important;direction:inherit!important;unicode-bidi:normal!important;}
+html[dir="rtl"] .header,html[dir="rtl"] .header-left,html[dir="rtl"] .header-actions,html[dir="rtl"] .brand-copy{direction:rtl!important;}
+html[dir="ltr"] .header,html[dir="ltr"] .header-left,html[dir="ltr"] .header-actions,html[dir="ltr"] .brand-copy{direction:ltr!important;}
+.header-actions{flex:0 0 auto!important;display:flex!important;align-items:center!important;gap:8px!important;}
+/* ===== FIX BATCH 7.1c — clock, menu-style: absolute under the language button.
+   Menu rule: .clock{position:absolute;right:22px;bottom:14px} [dir="rtl"] .clock{right:auto;left:22px}.
+   The old v6.11 inset-inline-end rule landed on the wrong side on his phone — replaced with physical left/right. */
+.header .header-actions{position:static!important;}
+.header .header-actions .lang-container{position:static!important;}
+.header .header-actions .live-clock{position:absolute!important;bottom:8px!important;right:18px!important;left:auto!important;inset-inline-end:auto!important;}
+html[dir="rtl"] .header .header-actions .live-clock{right:auto!important;left:18px!important;}
+/* ===== FIX BATCH 7.2 — add buttons: feedback never changes size (safety net for the JS width lock) ===== */
+.cng-sug-add{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}
+.cng-detail-add{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}
+/* ===== FIX BATCH 7.3 — received popup: close button ===== */
+#cngReceivedModal .modal-box{position:relative!important;}
+#cngReceivedModal .cng-modal-close{position:absolute!important;top:12px!important;inset-inline-end:12px!important;width:32px!important;height:32px!important;border-radius:50%!important;border:1px solid #e5e7eb!important;background:#fff!important;color:#6b7280!important;font-size:15px!important;line-height:1!important;cursor:pointer!important;z-index:2!important;display:flex!important;align-items:center!important;justify-content:center!important;}
 </style>
 <script>
 /* FIX BATCH 5.1 — keep body padding-top exactly equal to the fixed header height (menu-style sync). */
@@ -4507,6 +4749,10 @@ div.header::after{content:"";position:absolute;left:7%;right:7%;bottom:-1px;heig
     try{
       var max=Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       var target=Math.min(saved, max);
+      /* FIX BATCH 7.4b — the page is still short (products loading) so the saved
+         position is not reachable yet: keep retrying instead of reporting success.
+         Previously target=0 matched scrollY=0 and the interval stopped early. */
+      if(target<saved) return false;
       if(Math.abs((window.scrollY||0)-target)>4){
         restoring=true;
         window.scrollTo(0,target);
@@ -4552,6 +4798,95 @@ div.header::after{content:"";position:absolute;left:7%;right:7%;bottom:-1px;heig
         var clock=remaining>0?(Math.floor(remaining/60000).toString().padStart(2,'0')+':'+Math.floor((remaining%60000)/1000).toString().padStart(2,'0')):'00:00';
         return {msg:msg,pct:pct,clock:clock};
       }
+      /* ===== FIX BATCH 7.3 — "Did you receive your order?" popup when the 15-min timer ends ===== */
+      function cngReceivedKey(o){return (o.ownerUid||'')+'_'+String(o.id||o.timestamp||'');}
+      function cngReceivedAsked(o){
+        try{
+          var list=JSON.parse(localStorage.getItem('cng_received_asked')||'[]');
+          return Array.isArray(list)&&list.indexOf(cngReceivedKey(o))!==-1;
+        }catch(e){return false;}
+      }
+      function cngReceivedMarkAsked(o){
+        try{
+          var list=JSON.parse(localStorage.getItem('cng_received_asked')||'[]');
+          if(!Array.isArray(list))list=[];
+          var k=cngReceivedKey(o);
+          if(list.indexOf(k)===-1){list.unshift(k);if(list.length>30)list=list.slice(0,30);localStorage.setItem('cng_received_asked',JSON.stringify(list));}
+        }catch(e){}
+      }
+      function cngMarkOrderReceived(o){
+        var key=cngReceivedKey(o);
+        try{
+          o.status='completed';o.receivedByCustomer=true;o.receivedAt=Date.now();
+          var my=[];try{my=JSON.parse(localStorage.getItem('cng_my_orders')||'[]')||[];}catch(e){}
+          my.forEach(function(x){if(x&&String(x.id)===String(o.id)){x.status='completed';x.receivedByCustomer=true;x.receivedAt=o.receivedAt;}});
+          try{localStorage.setItem('cng_my_orders',JSON.stringify(my));}catch(e){}
+          try{var last=JSON.parse(localStorage.getItem('cng_last_order')||'null');if(last&&String(last.id)===String(o.id)){last.status='completed';last.receivedByCustomer=true;last.receivedAt=o.receivedAt;localStorage.setItem('cng_last_order',JSON.stringify(last));}}catch(e){}
+          if(window.cngLastPlacedOrder&&String(window.cngLastPlacedOrder.id)===String(o.id)){window.cngLastPlacedOrder.status='completed';window.cngLastPlacedOrder.receivedByCustomer=true;window.cngLastPlacedOrder.receivedAt=o.receivedAt;}
+          if(window.cngOrderHistoryList&&window.cngOrderHistoryList[key]){window.cngOrderHistoryList[key].status='completed';window.cngOrderHistoryList[key].receivedByCustomer=true;window.cngOrderHistoryList[key].receivedAt=o.receivedAt;}
+          if(window.cngOrderHistoryOrders)window.cngOrderHistoryOrders.forEach(function(x){if(String(x.id)===String(o.id)){x.status='completed';x.receivedByCustomer=true;x.receivedAt=o.receivedAt;}});
+        }catch(e){}
+        try{
+          if(typeof db!=='undefined'&&db){
+            db.ref('/customerOrders/'+key).update({receivedByCustomer:true,receivedAt:o.receivedAt}).catch(function(){});
+            try{db.ref('/customerOrderHistory/'+key).update({receivedByCustomer:true,receivedAt:o.receivedAt}).catch(function(){});}catch(e){}
+          }
+        }catch(e){}
+      }
+      /* FIX BATCH 7.3b — phone normaliser for this IIFE. The delivery-app's phone()
+         lives in another IIFE and is NOT visible here; calling it threw a
+         ReferenceError (swallowed by try/catch) so the Message button closed the
+         popup without opening WhatsApp. Same logic, local copy. */
+      function cngWaPhone(raw){var p=String(raw||'').replace(/[٠-٩]/g,function(x){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(x));}).replace(/\D/g,'');return /^05\d{8}$/.test(p)?'966'+p.slice(1):/^9665\d{8}$/.test(p)?p:'';}
+      function cngShowReceivedPopup(o){
+        if(!o)return;
+        if(cngReceivedAsked(o))return;
+        cngReceivedMarkAsked(o);
+        var num=String(o.id||o.timestamp||'');
+        var short=num.length>6?num.slice(-6):num;
+        var t=document.getElementById('cngReceivedTitle');if(t)t.innerText=tr('Did you receive your order?','هل استلمت طلبك؟');
+        var b=document.getElementById('cngReceivedBody');
+        if(b)b.innerHTML=esc(tr('Order #','رقم الطلب #'))+esc(short)+'<br>'+esc(tr('If you have not received it yet, message the shop.','إذا لم يصلك طلبك بعد، راسل المتجر.'));
+        var y=document.getElementById('cngReceivedYes');if(y)y.innerText=tr('Received','تم الاستلام');
+        var m=document.getElementById('cngReceivedMsg');if(m)m.innerText=tr('Message','مراسلة');
+        var yes=document.getElementById('cngReceivedYes');
+        if(yes)yes.onclick=function(){
+          cngMarkOrderReceived(o);
+          try{if(typeof showToast==='function')showToast(tr('Thank you!','شكراً لك!'));}catch(e){}
+          try{if(typeof window.closeModal==='function')window.closeModal('cngReceivedModal');}catch(e){}
+          try{
+            var area=document.getElementById('orderHistoryArea');
+            if(area&&window.cngOrderHistoryOrders&&window.cngOrderHistoryOrders.length)renderOrderHistoryList(window.cngOrderHistoryOrders,area);
+          }catch(e){}
+        };
+        var msgBtn=document.getElementById('cngReceivedMsg');
+        if(msgBtn)msgBtn.onclick=function(){
+          try{
+            var st=window.__latestCustomerSettings||{};
+            var p=cngWaPhone(st.shopWhatsApp||st.ownerPhone);
+            if(!p){if(typeof showToast==='function')showToast(tr('The shop has not added its WhatsApp number yet','لم يضف المتجر رقم واتساب بعد'));return;}
+            /* FIX BATCH 7.5 — the shop cannot read Arabic: the message is always English. */
+            var text='I have not received my order yet — Order #'+short;
+            window.open('https://wa.me/'+p+'?text='+encodeURIComponent(text),'_blank','noopener');
+          }catch(e){}
+          try{if(typeof window.closeModal==='function')window.closeModal('cngReceivedModal');}catch(e){}
+        };
+        try{if(typeof window.openModal==='function')window.openModal('cngReceivedModal');}catch(e){}
+      }
+      window.cngMaybeShowReceivedPopup=function(o){
+        try{
+          if(!o)return;
+          var stt=String(o.status||'new').toLowerCase();
+          if(stt!=='new'&&stt!=='preparing'&&stt!=='ready')return;
+          if(cngReceivedAsked(o))return;
+          /* FIX BATCH 7.3 — one popup at a time: if a received-popup is already
+             open (e.g. another order expired in the same tick), leave this
+             order UNASKED so it gets its own popup on the next history open
+             instead of being silently marked asked without ever being shown. */
+          try{var _m=document.getElementById('cngReceivedModal');if(_m&&getComputedStyle(_m).display!=='none')return;}catch(e){}
+          cngShowReceivedPopup(o);
+        }catch(e){}
+      };
       function cngHistTickTimers(){
         try{
           var area=document.getElementById('orderHistoryArea');if(!area)return;
@@ -4562,6 +4897,14 @@ div.header::after{content:"";position:absolute;left:7%;right:7%;bottom:-1px;heig
             var m=box.querySelector('.cng-live-msg');if(m)m.textContent=st.msg;
             var c=box.querySelector('.cng-live-clock');if(c)c.textContent=st.clock;
             var b=box.querySelector('.cng-live-bar i');if(b)b.style.width=st.pct+'%';
+            /* FIX BATCH 7.3 — timer reached 0: ask once whether the order was received. */
+            try{
+              if(st.clock==='00:00'){
+                var k=box.getAttribute('data-cng-order-key')||'';
+                var ord=k?(window.cngOrderHistoryList||{})[k]:null;
+                if(ord&&window.cngMaybeShowReceivedPopup)window.cngMaybeShowReceivedPopup(ord);
+              }
+            }catch(e){}
           });
         }catch(e){}
       }
@@ -4605,25 +4948,50 @@ div.header::after{content:"";position:absolute;left:7%;right:7%;bottom:-1px;heig
           var itemsHtml='';
           var items=Array.isArray(o.items)?o.items:[];
           items.forEach(function(it){
-            itemsHtml+='<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;color:#394150"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(histItemName(it))+' &times; '+Number(it.qty||1)+'</span><span style="white-space:nowrap;flex:0 0 auto">'+Number(it.price||0).toFixed(2)+' &#65020;</span></div>';
+            itemsHtml+='<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;color:#394150"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(histItemName(it))+(it.flavour&&typeof window.cngFlavourName==='function'?((typeof window.cngFlavourDotHtml==='function'?window.cngFlavourDotHtml(it.flavour)+' ':'')+' — '+esc(window.cngFlavourName(it.flavour))):'')+' &times; '+Number(it.qty||1)+'</span><span style="white-space:nowrap;flex:0 0 auto">'+Number(it.price||0).toFixed(2)+' &#65020;</span></div>';
           });
           var st=String(o.status||'new').toLowerCase();
           var statusTxt=st==='ready'?tr('Ready','جاهز'):st==='completed'?tr('Completed','مكتمل'):st==='cancelled'?tr('Cancelled','ملغي'):tr('Preparing','قيد التحضير');
           var timerHtml='';
           if((st==='new'||st==='preparing'||st==='ready')&&Number(o.timestamp||o.id||0)>0){
             var tst=cngHistTimerState(o);
-            if(tst)timerHtml='<div class="cng-live-timer" data-cng-order-ts="'+Number(o.timestamp||o.id)+'" data-cng-fulfillment="'+esc(String(o.fulfillment||'pickup'))+'"><div class="cng-live-msg">'+esc(tst.msg)+'</div><div class="cng-live-row"><span class="cng-live-clock">'+esc(tst.clock)+'</span><div class="cng-live-bar"><i style="width:'+Math.round(tst.pct)+'%"></i></div></div></div>';
+            if(tst)timerHtml='<div class="cng-live-timer" data-cng-order-key="'+key+'" data-cng-order-ts="'+Number(o.timestamp||o.id)+'" data-cng-fulfillment="'+esc(String(o.fulfillment||'pickup'))+'"><div class="cng-live-msg">'+esc(tst.msg)+'</div><div class="cng-live-row"><span class="cng-live-clock">'+esc(tst.clock)+'</span><div class="cng-live-bar"><i style="width:'+Math.round(tst.pct)+'%"></i></div></div></div>';
+          }
+          /* FIX BATCH 7.3-EXT — receipt confirmation ANYTIME: every order row that is
+             not yet received shows a Received button from the moment the order is
+             placed; a received order shows "Received ✓" with the received time. */
+          var isReceived=!!o.receivedByCustomer||(st==='completed'&&!!o.receivedAt);
+          var receivedHtml='';
+          if(isReceived){
+            var rWhen='';
+            try{var rd=new Date(Number(o.receivedAt)||0);if(!isNaN(rd.getTime()))rWhen=rd.toLocaleDateString(tr('en-US','ar-SA'),{day:'numeric',month:'short'})+' · '+rd.toLocaleTimeString(tr('en-US','ar-SA'),{hour:'numeric',minute:'2-digit'});}catch(e){}
+            receivedHtml='<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#e9f7ee;color:#15803d;font-size:12px;font-weight:800;display:flex;justify-content:space-between;gap:8px;align-items:center"><span>✓ '+esc(tr('Received','تم الاستلام'))+'</span>'+(rWhen?'<span style="font-weight:600;font-size:11px">'+esc(rWhen)+'</span>':'')+'</div>';
+          }else if(st==='new'||st==='preparing'||st==='ready'){
+            receivedHtml='<button type="button" onclick="cngConfirmReceived(\''+key.replace(/'/g,"\\'")+'\')" style="width:100%;margin-top:8px;border:1.5px solid #22c55e;border-radius:12px;padding:11px;background:#fff;color:#15803d;font-weight:800;font-family:inherit;cursor:pointer;min-height:42px">✓ '+esc(tr('Received','استلمت الطلب'))+'</button>';
           }
           out+='<div style="border:1px solid #eceef2;border-radius:16px;padding:13px 14px;margin-bottom:10px;background:#fff">'
             +'<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>#'+esc(shortNum)+'</b><span style="font-size:10px;color:#7d8595">'+esc(when)+'</span></div>'
             +'<div style="margin:8px 0 4px">'+itemsHtml+'</div>'
             +timerHtml
             +'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span style="font-size:11px;color:#7d8595">'+esc(statusTxt)+'</span><b>'+Number(o.total||0).toFixed(2)+' &#65020;</b></div>'
+            +receivedHtml
             +'<button type="button" onclick="cngReorderOrder(\''+key.replace(/'/g,"\\'")+'\')" style="width:100%;margin-top:10px;border:0;border-radius:12px;padding:11px;background:linear-gradient(135deg,#ff8a22,#ffad48);color:#fff;font-weight:800;font-family:inherit;cursor:pointer;min-height:42px">'+esc(tr('Order again','اطلب مجدداً'))+'</button>'
             +'</div>';
         });
         area.innerHTML=out;
         cngHistStartTimers();
+        /* FIX BATCH 7.3 — an order already past its 15 minutes when history opens: ask once (most recent first). */
+        try{
+          var expired=null;
+          orders.forEach(function(o){
+            if(expired)return;
+            var stt=String(o.status||'new').toLowerCase();
+            if(stt!=='new'&&stt!=='preparing'&&stt!=='ready')return;
+            var tst2=cngHistTimerState(o);
+            if(tst2&&tst2.clock==='00:00'&&!cngReceivedAsked(o))expired=o;
+          });
+          if(expired)setTimeout(function(){try{if(typeof window.cngMaybeShowReceivedPopup==='function')window.cngMaybeShowReceivedPopup(expired);else cngShowReceivedPopup(expired);}catch(e){}},400);
+        }catch(e){}
       }
       window.openOrderHistoryModal=function(){
         var area=document.getElementById('orderHistoryArea');
@@ -4670,6 +5038,7 @@ div.header::after{content:"";position:absolute;left:7%;right:7%;bottom:-1px;heig
             try{var __last=JSON.parse(localStorage.getItem('cng_last_order')||'null');if(__last&&__last.id)localOrders.push(__last);}catch(e){}
             localOrders.forEach(function(o){var k=String(o.id||o.timestamp||'');if(k&&!seenIds[k]){seenIds[k]=1;orders.push(o);}});
             orders.sort(function(a,b){return (b.timestamp||b.id||0)-(a.timestamp||a.id||0);});
+            window.cngOrderHistoryOrders=orders;
             window.cngOrderHistoryList={};
             orders.forEach(function(o){window.cngOrderHistoryList[(o.ownerUid||'')+'_'+String(o.id||o.timestamp||'')]=o;});
             renderOrderHistoryList(orders,area);
@@ -4681,6 +5050,17 @@ div.header::after{content:"";position:absolute;left:7%;right:7%;bottom:-1px;heig
           if(typeof cngCustomerReady!=='undefined'&&cngCustomerReady&&cngCustomerReady.then){cngCustomerReady.then(load).catch(load);}
           else load();
         }catch(e){load();}
+      };
+      /* FIX BATCH 7.3-EXT — confirm receipt from the history row, anytime. */
+      window.cngConfirmReceived=function(key){
+        var o=(window.cngOrderHistoryList||{})[key];
+        if(!o)return;
+        try{cngMarkOrderReceived(o);}catch(e){}
+        try{if(typeof showToast==='function')showToast(tr('Thank you!','شكراً لك!'));}catch(e){}
+        try{
+          var area=document.getElementById('orderHistoryArea');
+          if(area&&window.cngOrderHistoryOrders&&window.cngOrderHistoryOrders.length)renderOrderHistoryList(window.cngOrderHistoryOrders,area);
+        }catch(e){}
       };
       window.cngReorderOrder=function(key){
         var o=(window.cngOrderHistoryList||{})[key];
@@ -4702,9 +5082,9 @@ div.header::after{content:"";position:absolute;left:7%;right:7%;bottom:-1px;heig
           if(!avail){skipped++;return;}
           var qty=Math.max(1,Math.min(99,parseInt(it.qty||1,10)||1));
           var ex=null;
-          try{ex=cart.find(function(c){return String(c.id)===String(p.id)&&!c.note;});}catch(e){}
+          try{ex=cart.find(function(c){return String(c.id)===String(p.id)&&!c.note&&(c.flavour||'')===(it.flavour||'');});}catch(e){}
           if(ex){ex.qty=Math.min(99,Number(ex.qty||0)+qty);}
-          else{try{cart.push({id:p.id,name:p.name,price:parseFloat(p.price)||0,qty:qty,note:''});}catch(e){skipped++;return;}}
+          else{try{cart.push({id:p.id,name:p.name,price:parseFloat(p.price)||0,qty:qty,note:'',flavour:it.flavour||''});}catch(e){skipped++;return;}}
           added++;
         });
         try{updateCartBadge();}catch(e){}
