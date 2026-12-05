@@ -1065,6 +1065,12 @@ html.lang-ar .bottom-nav .nav-item span:last-child{direction:rtl!important;unico
 
     </div>
 
+        <!-- HOME RECOMMENDATIONS — "Items for you": horizontal swipe row -->
+        <section id="cngHomeRecs" class="cng-home-recs" hidden>
+            <div class="cng-home-recs-head"><h3 id="cngHomeRecsTitle">Items for you</h3></div>
+            <div class="cng-home-recs-row" id="cngHomeRecsRow"></div>
+        </section>
+
     <!-- TAB 2: MENU (kept empty for compatibility; the menu lives on Home now) -->
     <div id="tab-menu" class="tab-content notranslate" translate="no">
     </div>
@@ -1207,6 +1213,26 @@ html.lang-ar .bottom-nav .nav-item span:last-child{direction:rtl!important;unico
         <button id="cngNavHome" class="nav-item nav-item-home active" data-tab="home" onclick="switchTab('home', this)" aria-label="Home"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"></path><path d="M5.5 10.5V20h13v-9.5"></path><path d="M9.5 20v-6h5v6"></path></svg></i><span id="navHome">الرئيسية</span></button>
         <button class="nav-item" data-tab="about" onclick="switchTab('about', this)" aria-label="Profile"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"></circle><path d="M5.5 20a6.5 6.5 0 0 1 13 0"></path></svg></i><span id="navAbout">الحساب</span></button>
     </div>
+
+    <script>
+    /* FIX 15 — refresh: stay exactly where you were. On a returning load the intro
+       never appears (hidden at once, no cover/fade), and the saved tab (cart stays
+       cart) is put back immediately so there is no flash of Home. Fresh visits are
+       untouched: intro + welcome show as before. */
+    try{
+      if(document.documentElement.classList.contains('cng-returning')){
+        window.__cngIntroHidden=true;
+        var _sp=document.getElementById('splash-screen');if(_sp)_sp.style.display='none';
+        var _lt='';try{_lt=sessionStorage.getItem('cng_last_tab')||'';}catch(e){}
+        if(_lt&&_lt!=='home'&&_lt!=='menu'){
+          var _tc=document.querySelectorAll('.tab-content');for(var _i=0;_i<_tc.length;_i++)_tc[_i].classList.remove('active');
+          var _tt=document.getElementById('tab-'+_lt);if(_tt)_tt.classList.add('active');
+          var _nb=document.querySelectorAll('.bottom-nav .nav-item');for(var _j=0;_j<_nb.length;_j++)_nb[_j].classList.remove('active');
+          var _lb=document.querySelector('.bottom-nav .nav-item[data-tab="'+_lt+'"]');if(_lb)_lb.classList.add('active');
+        }
+      }
+    }catch(e){}
+    </script>
 
     <!-- FAST BOTTOM SHEET -->
     <div class="bottom-sheet-overlay" id="sheetOverlay" onclick="closeItemSheet()"></div>
@@ -1632,6 +1658,7 @@ const db={ref:cngCustomerRef};
 
         // TABS
         window.switchTab = function(tabId, btn) {
+            try{sessionStorage.setItem('cng_last_tab',tabId);}catch(e){}
             document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active')); document.getElementById('tab-' + tabId).classList.add('active');
             document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active')); btn.classList.add('active');
             if(tabId === 'cart') renderCartTab(); if(tabId === 'menu') filterCategory('All Items', document.querySelector('.cat-chip')); 
@@ -1969,7 +1996,7 @@ const db={ref:cngCustomerRef};
             form.style.display = 'block'; list.innerHTML = ''; let totalAmt = 0;
             cart.forEach((c, idx) => {
                 totalAmt += c.price * c.qty; let noteHtml = c.note ? `<div style="font-size:11px;color:var(--orange);margin-top:5px;"><span class="cng-note-ico">${cngIcon('pencil')}</span> ${c.note}</div>` : '';
-                list.innerHTML += `<div class="cart-item premium-cart-row"><div class="cart-row-top"><div class="cart-row-name">${cngCartItemName(c)}${(c.flavour&&typeof window.cngFlavourChipHtml==='function')?window.cngFlavourChipHtml(c.flavour):''}${(c.size&&typeof window.cngSizeName==='function')?' <span class="cng-cart-size">— '+window.cngSizeName(c.size)+'</span>':''}</div><div class="cart-row-price">${(c.price * c.qty).toFixed(2)} ﷼</div></div><div class="cart-row-controls"><button onclick="changeCartQty(${idx},-1)">−</button><b>${c.qty}</b><button onclick="changeCartQty(${idx},1)">+</button><button class="cart-remove" onclick="removeCartItem(${idx})">${isArabic?'إزالة':'Remove'}</button></div>${noteHtml}</div>`;
+                list.innerHTML += `<div class="cart-item premium-cart-row"><div class="cart-row-top"><div class="cart-row-name">${cngCartItemName(c)}${(c.flavour&&typeof window.cngFlavourChipHtml==='function')?window.cngFlavourChipHtml(c.flavour):''}${(c.size&&typeof window.cngSizeName==='function')?' <span class="cng-cart-size">— '+window.cngSizeName(c.size)+'</span>':''}</div><div class="cart-row-price">${(c.price * c.qty).toFixed(2)} ﷼</div></div><div class="cart-row-controls"><button onclick="changeCartQty(${idx},-1)">−</button><b>${c.qty}</b><button onclick="changeCartQty(${idx},1)">+</button><button class="cart-remove" onclick="removeCartItem(${idx})" aria-label="${isArabic?'إزالة':'Remove'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6.5 7l.8 12a2 2 0 0 0 2 1.8h5.4a2 2 0 0 0 2-1.8l.8-12"/><path d="M10 11.5v5"/><path d="M14 11.5v5"/></svg></button></div>${noteHtml}</div>`;
             });
             const totalQty = cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
             const _cngOff=(typeof window.cngComputeOffer==='function')?window.cngComputeOffer(totalAmt,(typeof window.cngCurrentFulfillment==='function')?window.cngCurrentFulfillment():'pickup'):{subtotal:totalAmt,discount:0,delivery:0,total:totalAmt};
@@ -3891,6 +3918,7 @@ window.cngPickFlavour=function(key,btn){
       const cats=getCustomerMenuCategories(items);
       cats.forEach(cat=>{const list=items.filter(p=>customerProductCategory(p)===cat);if(!list.length)return;grid.insertAdjacentHTML('beforeend',`<div class="cat-heading">${esc(getCatTranslation(cat))}</div>`);productCards(list,grid);});
     }else productCards(items,grid);
+    try{renderHomeRecs();}catch(e){}
   }
   window.cngSetMenuFilter=function(filter,btn){menuFilter=filter;document.querySelectorAll('.cng-menu-filter').forEach(b=>b.classList.toggle('active',b===btn));enhancedRenderMenu();};
   window.cngClearMenuSearch=function(){const i=document.getElementById('cngMenuSearch');if(i)i.value='';enhancedRenderMenu();};
@@ -3920,6 +3948,15 @@ window.cngPickFlavour=function(key,btn){
     if(!picks.length){box.innerHTML='';return;}
     box.innerHTML=`<div class="cng-cart-suggestions"><h4>${isArabic?'قد يعجبك أيضاً':'You may also like'}</h4><div class="cng-suggestion-grid">${picks.map(p=>`<div class="cng-suggestion">${p.icon&&String(p.icon).length>15?`<img src="${esc(p.icon)}" alt="">`:'<span>'+cngIcon('coffee')+'</span>'}<span>${esc(displayName(p))}</span><button onclick="${window.cngAddClick(p)}" class="cng-sug-add">+</button></div>`).join('')}</div></div>`;
   }
+  function renderHomeRecs(){
+    const sec=document.getElementById('cngHomeRecs'),row=document.getElementById('cngHomeRecsRow');
+    if(!sec||!row)return;
+    const recs=(typeof menuProducts!=='undefined'?menuProducts:[]).filter(p=>p&&!unavailable(p)).sort((a,b)=>((b.isPopular?2:0)+(b.isOffer?1:0))-((a.isPopular?2:0)+(a.isOffer?1:0))).slice(0,10);
+    if(!recs.length){sec.hidden=true;row.innerHTML='';return;}
+    const t=document.getElementById('cngHomeRecsTitle');if(t)t.textContent=isArabic?'أصناف لك':'Items for you';
+    row.innerHTML=recs.map(p=>`<article class="cng-home-rec">${p.icon&&String(p.icon).length>15?`<img src="${esc(p.icon)}" alt="" loading="lazy" decoding="async">`:'<span class="cng-home-rec-noimg">'+cngIcon('coffee')+'</span>'}<div class="cng-home-rec-info"><span class="cng-home-rec-name">${esc(displayName(p))}</span><span class="cng-home-rec-price">${Number(p.price||0).toFixed(2)} ﷼</span><button class="cng-home-rec-add" onclick="${window.cngAddClick(p)}">${isArabic?'+ إضافة':'+ Add'}</button></div></article>`).join('');
+    sec.hidden=false;
+  }
   const baseRenderCart=window.renderCartTab||renderCartTab;
   window.renderCartTab=function(){baseRenderCart();renderSuggestions();};
   async function loadRepeatOrders(){ return; /* removed: no in-app order history */
@@ -3934,7 +3971,7 @@ window.cngPickFlavour=function(key,btn){
   const baseToggle=window.toggleLanguage;
   window.toggleLanguage=function(){baseToggle();setTimeout(()=>{updateFeatureLanguage();enhancedRenderMenu();renderSuggestions();loadRepeatOrders();if(typeof window.cngRenderFlavourBox==='function')window.cngRenderFlavourBox();},0);};
   injectUI();window.cngLastPlacedOrder=null;try{window.cngLastPlacedOrder=JSON.parse(localStorage.getItem('cng_last_order')||'null')}catch(e){}window.cngUpdateWhatsAppConfirmButton();
-  window.renderMenu=enhancedRenderMenu;enhancedRenderMenu();setTimeout(function(){if(!window.cngProductsLoaded){window.cngProductsLoaded=true;try{enhancedRenderMenu();}catch(e){}}},15000);
+  window.renderMenu=enhancedRenderMenu;enhancedRenderMenu();try{if(document.documentElement.classList.contains('cng-returning')){var _lt2='';try{_lt2=sessionStorage.getItem('cng_last_tab')||'';}catch(e){}if(_lt2&&_lt2!=='home'&&_lt2!=='menu'){var _lb2=document.querySelector('.bottom-nav .nav-item[data-tab="'+_lt2+'"]');if(_lb2&&typeof switchTab==='function')switchTab(_lt2,_lb2);}}}catch(e){}setTimeout(function(){if(!window.cngProductsLoaded){window.cngProductsLoaded=true;try{enhancedRenderMenu();}catch(e){}}},15000);
 })();
 </script>
 
@@ -4239,7 +4276,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   sec.innerHTML='<h4 id="cngHousePhotoTitle"></h4><p class="co-location-status" id="cngHousePhotoSub"></p><input type="file" id="cngHousePhotoInput" accept="image/*" hidden><button type="button" id="cngHousePhotoBtn"></button><div id="cngHousePhotoPrevWrap" hidden style="margin-top:10px"><img id="cngHousePhotoPrev" alt="" style="width:100%;max-width:220px;border-radius:12px;display:block"><button type="button" id="cngHousePhotoRemove" style="margin-top:8px"></button></div><p class="co-location-status" id="cngHousePhotoStatus" role="status"></p>';
   const host=document.querySelector('.co-delivery');if(host&&host.parentNode)host.parentNode.insertBefore(sec,host.nextSibling);
   const input=document.getElementById('cngHousePhotoInput'),btn=document.getElementById('cngHousePhotoBtn'),prev=document.getElementById('cngHousePhotoPrev'),wrap=document.getElementById('cngHousePhotoPrevWrap'),status=document.getElementById('cngHousePhotoStatus');
-  const CAM_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;flex:0 0 auto"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+  const CAM_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;flex:0 0 auto"><path d="M4 8h2.5l1.7-2.5h7.6L17.5 8H20a1.5 1.5 0 0 1 1.5 1.5V18a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18V9.5A1.5 1.5 0 0 1 4 8Z"/><circle cx="12" cy="13.5" r="3.3"/><circle cx="17.4" cy="10.6" r=".6" fill="currentColor" stroke="none"/></svg>';
   function labels(){document.getElementById('cngHousePhotoTitle').textContent=tr('House / door photo (optional)','صورة الباب / المنزل (اختياري)');document.getElementById('cngHousePhotoSub').textContent=tr('So the driver finds your door easily.','ليجد السائق بابك بسهولة.');btn.innerHTML=CAM_SVG+' '+tr('Add a photo of your door','أضف صورة لبابك');document.getElementById('cngHousePhotoRemove').textContent=tr('Remove photo','إزالة الصورة');}
   function optimize(file){
     return new Promise((resolve)=>{
@@ -5027,7 +5064,7 @@ html[dir="rtl"] .header .header-actions .live-clock{right:auto!important;left:24
 #coCartShortcut{background:rgba(120,51,68,.82)!important;-webkit-backdrop-filter:blur(22px) saturate(1.3)!important;backdrop-filter:blur(22px) saturate(1.3)!important;border:1px solid rgba(255,255,255,.28)!important;box-shadow:0 10px 28px rgba(60,10,25,.35)!important;color:#fff8ec!important;}
 #coCartShortcut span{color:#fff8ec!important;}
 .modal-box{background:rgba(255,255,255,.86)!important;-webkit-backdrop-filter:blur(20px) saturate(1.25)!important;backdrop-filter:blur(20px) saturate(1.25)!important;}
-.profile-hero-card,.profile-card-main,.profile-about-mini,.cng-social-head,.cart-total-summary,.co-delivery,.co-house-photo,.cng-saved-location-card{background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(255,255,255,.55))!important;-webkit-backdrop-filter:blur(18px) saturate(1.3)!important;backdrop-filter:blur(18px) saturate(1.3)!important;border:1px solid rgba(255,255,255,.65)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 10px 26px rgba(72,48,40,.08)!important;}
+.profile-hero-card,.profile-card-main,.profile-about-mini,.cart-total-summary,.co-delivery,.co-house-photo,.cng-saved-location-card{background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(255,255,255,.55))!important;-webkit-backdrop-filter:blur(18px) saturate(1.3)!important;backdrop-filter:blur(18px) saturate(1.3)!important;border:1px solid rgba(255,255,255,.65)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 10px 26px rgba(72,48,40,.08)!important;}
 /* FIX 13.H — the location button must be unmistakable: full-width, big pin. */
 .co-location-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;}
 #coUseGPS{grid-column:1/-1!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;width:100%!important;min-height:54px!important;padding:12px 16px!important;border-radius:14px!important;background:linear-gradient(145deg,#1faa55,#137a3c)!important;color:#fff!important;font-size:15px!important;font-weight:800!important;border:1px solid rgba(255,255,255,.35)!important;box-shadow:0 8px 22px rgba(20,120,60,.35)!important;}
@@ -5045,6 +5082,31 @@ html[dir="rtl"] .header .header-actions .live-clock{right:auto!important;left:24
 .cng-saved-location-card .cng-saved-loc-row button{flex:1;padding:10px 8px;border-radius:12px;border:1px solid rgba(120,51,68,.25);background:rgba(255,255,255,.7);font-weight:800;font-size:12px;color:#5a0716;cursor:pointer;font-family:inherit;}
 .cng-saved-location-card .cng-saved-loc-row button.primary{background:linear-gradient(145deg,#1faa55,#137a3c);color:#fff;border-color:transparent;}
 </style>
+<style id="cng-fix-v14">
+/* FIX 14 — house/door photo: the section box was sharp-cornered; round it like the
+   other cards, and make the photo button + camera icon smart and clean. */
+.co-house-photo{border-radius:14px!important;overflow:hidden!important;}
+#cngHousePhotoBtn{border-radius:12px!important;background:rgba(255,255,255,.92)!important;border:1px solid #e6d9dc!important;color:#783344!important;font-weight:800!important;padding:10px 14px!important;display:inline-flex!important;align-items:center!important;gap:8px!important;}
+#cngHousePhotoBtn svg{width:20px!important;height:20px!important;flex:0 0 auto!important;}
+
+/* FIX 15 — home "Items for you" swipe row + cart trash icon. */
+.cng-home-recs{margin:4px 0 12px;}
+.cng-home-recs-head{padding:8px 14px 2px;}
+.cng-home-recs-head h3{margin:0;font-size:15px;font-weight:900;color:#783344;}
+.cng-home-recs-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:6px 12px 12px;scrollbar-width:none;}
+.cng-home-recs-row::-webkit-scrollbar{display:none;}
+.cng-home-rec{flex:0 0 148px;scroll-snap-align:start;background:rgba(255,255,255,.88);border:1px solid #eceef3;border-radius:14px;overflow:hidden;box-shadow:0 6px 18px rgba(17,24,39,.06);}
+.cng-home-rec img{width:100%;height:108px;object-fit:cover;display:block;background:#f3ecec;}
+.cng-home-rec-noimg{display:flex;align-items:center;justify-content:center;height:108px;background:#f3ecec;color:#783344;}
+.cng-home-rec-noimg svg{width:34px;height:34px;}
+.cng-home-rec-info{padding:8px 10px 10px;}
+.cng-home-rec-name{display:block;font-size:12px;font-weight:800;color:#171c28;line-height:1.35;min-height:32px;}
+.cng-home-rec-price{display:block;font-size:12px;font-weight:900;color:#783344;margin-top:4px;}
+.cng-home-rec-add{width:100%;margin-top:8px;border:0;border-radius:10px;padding:8px;background:linear-gradient(135deg,var(--p-orange),var(--p-orange2));color:#fff;font-weight:900;font-size:12px;font-family:inherit;}
+.cart-remove{background:transparent!important;border:0!important;color:#b03a4b!important;padding:6px!important;line-height:0!important;min-width:0!important;}
+.cart-remove svg{display:block;}
+</style>
+
 <script>
 /* FIX BATCH 5.1 — keep body padding-top exactly equal to the fixed header height (menu-style sync). */
 (function(){
