@@ -1211,8 +1211,9 @@ html.lang-ar .bottom-nav .nav-item span:last-child{direction:rtl!important;unico
                 <button onclick="openOrderHistoryModal()"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="cng-ico" aria-hidden="true"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg></span><b id="profileHistoryBtn">Order History</b></button>
             </div>
 
-            <!-- FIX 19G — install the app: PWA card in Profile. Hidden when already
-                 installed (standalone) or dismissed. -->
+            <!-- FIX 19I — install the app: PWA card in Profile. ALWAYS present (until
+                 installed) so the customer can install any time; the ✕ hides it for
+                 this visit only — it is back on the next entry. -->
             <div class="cng-install-card" id="cngInstallCard">
                 <img src="./icon-192.png" alt="Cup And Go" class="cng-install-icon" width="48" height="48">
                 <div class="cng-install-copy"><b id="cngInstallCardTitle">Install our app</b><small id="cngInstallCardSub">Add Cup And Go to your home screen</small></div>
@@ -1251,8 +1252,9 @@ html.lang-ar .bottom-nav .nav-item span:last-child{direction:rtl!important;unico
         </div>
     </div>
 
-    <!-- FIX 19G — install banner: shows once on first visit, above the bottom nav.
-         Never blocks the page; dismissible; never fires while intro/welcome is up. -->
+    <!-- FIX 19I — install banner: shows on EVERY fresh entry, above the bottom nav.
+         Dismissing it hides it for this visit only; it is back on the next entry.
+         Never blocks the page; never fires while intro/welcome is up. -->
     <div class="cng-install-banner" id="cngInstallBanner" style="display:none">
         <img src="./icon-192.png" alt="" class="cng-install-icon" width="40" height="40">
         <div class="cng-install-copy"><b id="cngInstallBannerTitle">Install Cup And Go</b><small id="cngInstallBannerSub">One tap — order faster from your home screen</small></div>
@@ -6194,17 +6196,24 @@ html .bottom-nav .nav-item.active:not(#cngNavHome) i{color:#783344!important;}</
 }
 </style>
 <script id="cng-pwa-install">
-/* FIX 19G — PWA install (iPhone + Android). Captures beforeinstallprompt for
+/* FIX 19I — PWA install (iPhone + Android). Captures beforeinstallprompt for
    Android/Chrome; on iPhone (Safari, no prompt) shows Share → Add to Home Screen
-   steps. The banner shows once, only after the intro + welcome are gone, no modal
-   is open, and the Home tab is active; it never covers the nav, cart bar or
-   WhatsApp button. The Profile card is always there until installed or dismissed.
-   Nothing here touches the order flow. */
+   steps. The banner shows on EVERY fresh entry, only after the intro + welcome
+   are gone, no modal is open, and the Home tab is active; it never covers the
+   nav, cart bar or WhatsApp button. Dismissing the banner/card hides it for
+   THIS VISIT ONLY (in-memory flag) — it is back on the next entry. The Profile
+   card is always there until the app is installed. Nothing here touches the
+   order flow. */
 (function(){
   var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent||'');
   var isStandalone=false;
   try{isStandalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;}catch(e){}
   var deferredPrompt=null;
+  /* 19I: dismiss is per-visit only (in-memory). 19G stored a permanent
+     'cng_pwa_dismissed' / 'cng_pwa_banner_seen' — clear both so anyone who
+     dismissed under 19G gets the new every-entry behaviour. */
+  var dismissedThisLoad=false;
+  try{localStorage.removeItem('cng_pwa_dismissed');localStorage.removeItem('cng_pwa_banner_seen');}catch(e){}
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
   function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
   function tr(en,ar){try{return (typeof isArabic!=='undefined'&&isArabic)?ar:en;}catch(e){return en;}}
@@ -6212,7 +6221,7 @@ html .bottom-nav .nav-item.active:not(#cngNavHome) i{color:#783344!important;}</
   function card(){return document.getElementById('cngInstallCard');}
   function banner(){return document.getElementById('cngInstallBanner');}
   function syncInstallUI(){
-    var hide=isStandalone||ls('cng_pwa_dismissed')==='1';
+    var hide=isStandalone||dismissedThisLoad;
     var c=card();if(c)c.style.display=hide?'none':'';
     if(hide){var b=banner();if(b)b.style.display='none';}
   }
@@ -6232,11 +6241,10 @@ html .bottom-nav .nav-item.active:not(#cngNavHome) i{color:#783344!important;}</
   }
   function maybeShowBanner(){
     if(isStandalone)return false;
-    if(ls('cng_pwa_dismissed')==='1'||ls('cng_pwa_banner_seen')==='1')return false;
+    if(dismissedThisLoad)return false;
     if(!introGone()||anyModalOpen()||!homeTabActive())return false;
     var b=banner();if(!b)return false;
     b.style.display='flex';
-    lsSet('cng_pwa_banner_seen','1');
     return true;
   }
   window.cngInstallApp=function(){
@@ -6254,7 +6262,7 @@ html .bottom-nav .nav-item.active:not(#cngNavHome) i{color:#783344!important;}</
     toast(tr('To install, open this page on your phone (iPhone or Android).','للتثبيت، افتح هذه الصفحة من هاتفك (آيفون أو أندرويد).'));
   };
   window.cngDismissInstall=function(){
-    lsSet('cng_pwa_dismissed','1');
+    dismissedThisLoad=true;
     syncInstallUI();
   };
   window.addEventListener('beforeinstallprompt',function(e){
@@ -6263,19 +6271,26 @@ html .bottom-nav .nav-item.active:not(#cngNavHome) i{color:#783344!important;}</
     try{window.__cngBipReady=true;}catch(err){}
   });
   window.addEventListener('appinstalled',function(){isStandalone=true;syncInstallUI();});
-  /* Banner: first visit only, after intro + welcome are done. Poll briefly so a
-     slow welcome modal never gets covered; stops after ~20s. */
-  var tries=0;
+  /* Banner: every fresh entry, after intro + welcome are done. Poll every 2s
+     until the banner ACTUALLY shows — a modal (welcome, order-received) may
+     open at any moment, so the timer only stops once maybeShowBanner() really
+     shows it (or the banner is dismissed / the app is installed). The old
+     one-shot timer could be defeated by a modal opening in its 1.5s delay. */
   var timer=setInterval(function(){
-    tries++;
-    if(tries>10){clearInterval(timer);return;}
-    if(!introGone()||anyModalOpen()||!homeTabActive())return;
-    clearInterval(timer);
-    setTimeout(maybeShowBanner,1500);
+    if(isStandalone||dismissedThisLoad){clearInterval(timer);return;}
+    if(maybeShowBanner())clearInterval(timer);
   },2000);
+  try{
+    var _cngOrigSwitch=window.switchTab;
+    if(typeof _cngOrigSwitch==='function'&&!window.switchTab.__cngPwaHooked){
+      var _cngWrapped=function(tab,btn){var r=_cngOrigSwitch.apply(this,arguments);if(tab==='home'){setTimeout(maybeShowBanner,800);}return r;};
+      _cngWrapped.__cngPwaHooked=true;
+      window.switchTab=_cngWrapped;
+    }
+  }catch(e){}
   syncInstallUI();
   /* Probe hooks (harmless in production). */
-  window.cngPwa={state:function(){return {isIOS:isIOS,isStandalone:isStandalone,bip:!!deferredPrompt,dismissed:ls('cng_pwa_dismissed')==='1',seen:ls('cng_pwa_banner_seen')==='1'};},showBanner:maybeShowBanner,hideBanner:function(){var b=banner();if(b)b.style.display='none';},setBip:function(ev){deferredPrompt=ev;},sync:syncInstallUI};
+  window.cngPwa={state:function(){return {isIOS:isIOS,isStandalone:isStandalone,bip:!!deferredPrompt,dismissed:dismissedThisLoad};},showBanner:maybeShowBanner,hideBanner:function(){var b=banner();if(b)b.style.display='none';},setBip:function(ev){deferredPrompt=ev;},sync:syncInstallUI};
 })();
 </script>
 </body>
