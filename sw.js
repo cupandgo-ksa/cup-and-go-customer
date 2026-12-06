@@ -1,8 +1,8 @@
-/* Batch 19I — Cup And Go customer PWA service worker.
+/* Batch 19J — Cup And Go customer PWA service worker.
    Caches ONLY the app shell (page, manifest, icons) so the installed app opens
    offline. NEVER intercepts Firebase, wa.me, Cloudinary or any other origin —
    orders still save to Firebase and open WhatsApp exactly as before. */
-const CNG_SW_CACHE = 'cng-shell-v19i';
+const CNG_SW_CACHE = 'cng-shell-v19j';
 const CNG_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-512-maskable.png', './cag-logo-circle.png', './cag-badge-circle.png'];
 const CNG_STATIC = ['manifest.json', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png'];
 

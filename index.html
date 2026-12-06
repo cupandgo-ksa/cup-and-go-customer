@@ -4332,7 +4332,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
 <script id="cng-customer-delivery-app">
 (function(){
  const tr=(en,ar)=>isArabic?ar:en;
- const delivery=document.createElement('section');delivery.className='co-delivery';delivery.innerHTML='<h4 id="coFulfillmentTitle"></h4><div class="co-methods"><label><input type="radio" name="coFulfillment" value="pickup" checked><span id="coPickupLabel"></span></label><label><input type="radio" name="coFulfillment" value="delivery"><span id="coDeliveryLabel"></span></label></div><p id="cngDeliveryOffNote" hidden style="font-size:11px;color:#b3261e;line-height:1.6;margin:8px 0 0"></p><div id="coDeliveryFields" hidden><div class="co-location-actions"><button type="button" id="coUseGPS"></button><button type="button" id="coPickMap"></button><button type="button" id="coClearLocation"></button></div><div class="co-location-status" id="coLocationStatus" role="status"></div><a id="coLocationPreview" class="co-location-preview" target="_blank" rel="noopener noreferrer" hidden></a><label for="coDeliveryAddress" id="coAddressLabel"></label><textarea id="coDeliveryAddress" maxlength="500" rows="2"></textarea><small id="coLocationConsent" class="co-location-status"></small></div><p class="co-location-status" id="coDeliveryTerms"></p></section>';document.getElementById('cngPaymentCard').before(delivery);
+ const delivery=document.createElement('section');delivery.className='co-delivery';delivery.innerHTML='<h4 id="coFulfillmentTitle"></h4><div class="co-methods"><label><input type="radio" name="coFulfillment" value="pickup" checked><span id="coPickupLabel"></span></label><label><input type="radio" name="coFulfillment" value="delivery"><span id="coDeliveryLabel"></span></label></div><p id="cngDeliveryOffNote" hidden style="font-size:11px;color:#b3261e;line-height:1.6;margin:8px 0 0"></p><div id="coDeliveryFields" hidden><div class="co-location-actions"><button type="button" id="coUseGPS"></button><button type="button" id="coPickMap"></button><button type="button" id="coClearLocation"></button></div><div class="co-location-status" id="coLocationStatus" role="status"></div><div id="coEmbedMapWrap" hidden><div id="coEmbedMap"></div><small id="coEmbedMapCaption" class="co-embed-map-caption"></small></div><label for="coDeliveryAddress" id="coAddressLabel"></label><textarea id="coDeliveryAddress" maxlength="500" rows="2"></textarea><small id="coLocationConsent" class="co-location-status"></small></div><p class="co-location-status" id="coDeliveryTerms"></p></section>';document.getElementById('cngPaymentCard').before(delivery);
  let selected=null,gpsBusy=false,map=null,marker=null,mapDraft=null,leafletPromise=null;
  const address=document.getElementById('coDeliveryAddress'),status=document.getElementById('coLocationStatus');
  function valid(p){return !!p&&typeof p.lat==='number'&&Number.isFinite(p.lat)&&Math.abs(p.lat)<=90&&typeof p.lng==='number'&&Number.isFinite(p.lng)&&Math.abs(p.lng)<=180;}
@@ -4347,17 +4347,31 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
  window.cngSaveDeliveryLocation=function(lat,lng,addressText){return cngSaveLocation(lat,lng,addressText,window.cngHousePhotoUrl||null);};
  window.cngClearDeliverySelection=function(){selected=null;try{locationView();}catch(e){}};
  window.cngDeliveryDetails=function(){const method=document.querySelector('input[name="coFulfillment"]:checked').value;if(method==='pickup')return{fulfillment:'pickup'};if(method==='delivery'&&typeof window.cngIsDeliveryOn==='function'&&!window.cngIsDeliveryOn())throw Error(tr('Delivery is not available right now — please choose pickup.','التوصيل غير متاح الآن — اختر الاستلام من المتجر.'));const text=address.value.trim();if(!valid(selected)&&!text)throw Error(tr('Choose a delivery location or enter your address.','اختر موقع التوصيل أو أدخل عنوانك.'));const result={fulfillment:'delivery',deliveryAddress:text};if(valid(selected))result.deliveryLocation={lat:selected.lat,lng:selected.lng};return result;};
- function locationView(){const preview=document.getElementById('coLocationPreview');preview.hidden=!valid(selected);if(valid(selected)){preview.href=mapURL(selected);preview.innerHTML=cngIcon('pin')+' '+tr('View selected location','عرض الموقع المحدد');status.textContent=tr('Location selected. Check the pin before confirming.','تم تحديد الموقع. تأكد من النقطة قبل تأكيد الطلب.');}else status.textContent=tr('Choose a pin, use your current location, or type your address.','حدد نقطة على الخريطة أو استخدم موقعك الحالي أو اكتب عنوانك.');}
- delivery.addEventListener('change',()=>{const isDel=document.querySelector('input[name="coFulfillment"]:checked').value==='delivery';document.getElementById('coDeliveryFields').hidden=!isDel;if(isDel&&!valid(selected)){const sv=cngReadSavedLocation();if(sv){selected={lat:sv.lat,lng:sv.lng};if(sv.address)address.value=sv.address;locationView();status.textContent=tr('Your saved location is attached. Tap \u201cShare my location\u201d to update it.','تم إرفاق موقعك المحفوظ. اضغط \u00abمشاركة موقعي\u00bb لتحديثه.');}}});
+ function locationView(){if(valid(selected)){status.textContent=tr('Location selected. Check the pin before confirming.','تم تحديد الموقع. تأكد من النقطة قبل تأكيد الطلب.');}else status.textContent=tr('Choose a pin, use your current location, or type your address.','حدد نقطة على الخريطة أو استخدم موقعك الحالي أو اكتب عنوانك.');try{if(typeof syncEmbedPin==='function')syncEmbedPin();}catch(e){}try{var _df=document.getElementById('coDeliveryFields');if(_df&&!_df.hidden&&typeof ensureEmbedMap==='function')ensureEmbedMap();}catch(e){}}
+ delivery.addEventListener('change',()=>{const isDel=document.querySelector('input[name="coFulfillment"]:checked').value==='delivery';document.getElementById('coDeliveryFields').hidden=!isDel;if(isDel){try{ensureEmbedMap();}catch(e){}}else{var _ew=document.getElementById('coEmbedMapWrap');if(_ew)_ew.hidden=true;}if(isDel&&!valid(selected)){const sv=cngReadSavedLocation();if(sv){selected={lat:sv.lat,lng:sv.lng};if(sv.address)address.value=sv.address;locationView();try{centreEmbed(selected.lat,selected.lng,16);}catch(e){}status.textContent=tr('Your saved location is attached. Tap \u201cShare my location\u201d to update it.','تم إرفاق موقعك المحفوظ. اضغط \u00abمشاركة موقعي\u00bb لتحديثه.');}}});
  document.getElementById('coClearLocation').onclick=()=>{selected=null;locationView();};
- document.getElementById('coUseGPS').onclick=()=>{if(gpsBusy)return;if(!navigator.geolocation){status.textContent=tr('Location is unavailable. Enter your address instead.','الموقع غير متاح. اكتب عنوانك بدلاً من ذلك.');return;}gpsBusy=true;const button=document.getElementById('coUseGPS');button.disabled=true;status.textContent=tr('Locating…','جاري تحديد الموقع…');navigator.geolocation.getCurrentPosition(p=>{gpsBusy=false;button.disabled=false;selected={lat:p.coords.latitude,lng:p.coords.longitude};locationView();try{cngSaveLocation(selected.lat,selected.lng,address.value.trim(),window.cngHousePhotoUrl||null);}catch(e){}},()=>{gpsBusy=false;button.disabled=false;status.textContent=tr('Location permission was denied or timed out. Choose on the map or enter your address.','تعذر تحديد الموقع. اختر من الخريطة أو اكتب عنوانك.');},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});};
+ document.getElementById('coUseGPS').onclick=()=>{if(gpsBusy)return;if(!navigator.geolocation){status.textContent=tr('Location is unavailable. Enter your address instead.','الموقع غير متاح. اكتب عنوانك بدلاً من ذلك.');return;}gpsBusy=true;const button=document.getElementById('coUseGPS');button.disabled=true;status.textContent=tr('Locating…','جاري تحديد الموقع…');navigator.geolocation.getCurrentPosition(p=>{gpsBusy=false;button.disabled=false;selected={lat:p.coords.latitude,lng:p.coords.longitude};locationView();try{centreEmbed(selected.lat,selected.lng,16);reverseGeocode(selected.lat,selected.lng);}catch(e){}try{cngSaveLocation(selected.lat,selected.lng,address.value.trim(),window.cngHousePhotoUrl||null);}catch(e){}},()=>{gpsBusy=false;button.disabled=false;status.textContent=tr('Location permission was denied or timed out. Choose on the map or enter your address.','تعذر تحديد الموقع. اختر من الخريطة أو اكتب عنوانك.');},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});};
  const picker=document.createElement('div');picker.className='co-map-dialog';picker.hidden=true;picker.setAttribute('role','dialog');picker.setAttribute('aria-modal','true');picker.innerHTML='<div class="co-map-box"><div class="co-map-head"><b id="coMapTitle"></b><button type="button" id="coMapClose" aria-label="Close map">✕</button></div><div id="coMapCanvas"></div><p class="co-map-caption" id="coMapCaption"></p><button class="co-map-btn" id="coMapConfirm" type="button"></button></div>';document.body.appendChild(picker);let mapReturnFocus=null;
  function closeMap(){picker.hidden=true;mapReturnFocus?.focus();}
  document.getElementById('coMapClose').onclick=closeMap;picker.addEventListener('keydown',e=>{if(e.key==='Escape')closeMap();if(e.key==='Tab'){const first=document.getElementById('coMapClose'),last=document.getElementById('coMapConfirm');if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
  function loadLeaflet(){if(window.L)return Promise.resolve();if(leafletPromise)return leafletPromise;leafletPromise=new Promise((resolve,reject)=>{const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';css.integrity='sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';css.crossOrigin='';document.head.appendChild(css);const script=document.createElement('script');script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';script.integrity='sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';script.crossOrigin='';script.onload=resolve;script.onerror=()=>{script.remove();leafletPromise=null;reject(Error('Map unavailable'));};document.head.appendChild(script);});return leafletPromise;}
+ /* ===== Batch 19J Task 7 — embedded LIVE map in the delivery fields =====
+    Replaces the old "View selected location" text link: the map IS the view now.
+    Same Leaflet 1.9.4 + OpenStreetMap tiles as the picker (no key, no cost).
+    Red pin; tap to place/move + save via cngSaveLocation; Nominatim
+    reverse-geocode fills the address (graceful fallback to manual typing).
+    Loads lazily — only when the delivery fields are shown. */
+ const SHOP_POS=[28.4322,45.9636]; /* Hafar Al-Batin city centre (no exact shop pin in the file) */
+ let embedMap=null,embedMarker=null,embedLoading=null,embedReverseTimer=null,embedAutoAddr='';
+ function redPinIcon(){return L.divIcon({className:'cng-embed-pin',html:'<svg width="30" height="42" viewBox="0 0 30 42" aria-hidden="true"><path d="M15 0C6.7 0 0 6.7 0 15c0 11.25 15 27 15 27s15-15.75 15-27C30 6.7 23.3 0 15 0z" fill="#e0232e"/><circle cx="15" cy="15" r="6" fill="#fff"/></svg>',iconSize:[30,42],iconAnchor:[15,42]});}
+ function syncEmbedPin(){if(!embedMap)return;if(valid(selected)){if(embedMarker)embedMarker.setLatLng([selected.lat,selected.lng]);else embedMarker=L.marker([selected.lat,selected.lng],{icon:redPinIcon()}).addTo(embedMap);}else if(embedMarker){embedMap.removeLayer(embedMarker);embedMarker=null;}}
+ function centreEmbed(lat,lng,zoom){if(embedMap)embedMap.setView([lat,lng],zoom||16);}
+ function reverseGeocode(lat,lng){if(embedReverseTimer)clearTimeout(embedReverseTimer);embedReverseTimer=setTimeout(async function(){try{var c=new AbortController();var t=setTimeout(function(){try{c.abort();}catch(e){}},5000);var r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat.toFixed(6)+'&lon='+lng.toFixed(6)+'&zoom=18&addressdetails=1&accept-language=en',{signal:c.signal});clearTimeout(t);if(!r.ok)return;var j=await r.json().catch(function(){return null;});var name=j&&j.display_name||'';if(!name)return;var cur=address.value.trim();if(cur===''||cur===embedAutoAddr){address.value=name;embedAutoAddr=name;try{cngSaveLocation(lat,lng,name,window.cngHousePhotoUrl||null);}catch(e){}}}catch(e){/* graceful fallback: address stays for the customer to type */}},600);}
+ async function ensureEmbedMap(){var wrap=document.getElementById('coEmbedMapWrap');if(!wrap)return false;var fields=document.getElementById('coDeliveryFields');if(fields&&fields.hidden){wrap.hidden=true;return false;}wrap.hidden=false;if(embedMap){try{embedMap.invalidateSize();}catch(e){}return true;}if(embedLoading)return embedLoading;embedLoading=(async function(){try{await loadLeaflet();var el=document.getElementById('coEmbedMap');if(!el)return false;embedMap=L.map('coEmbedMap',{zoomControl:true});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',updateWhenIdle:true}).addTo(embedMap);embedMap.on('click',function(ev){var p={lat:ev.latlng.lat,lng:((ev.latlng.lng+180)%360+360)%360-180};selected=p;syncEmbedPin();try{cngSaveLocation(p.lat,p.lng,address.value.trim(),window.cngHousePhotoUrl||null);}catch(e){}locationView();reverseGeocode(p.lat,p.lng);});var c=valid(selected)?[selected.lat,selected.lng]:SHOP_POS;embedMap.setView(c,valid(selected)?16:13);syncEmbedPin();setTimeout(function(){try{embedMap.invalidateSize();}catch(e){}},80);return true;}catch(e){var cap=document.getElementById('coEmbedMapCaption');if(cap)cap.textContent=tr('Map could not load. Choose on the map or enter your address.','تعذّر تحميل الخريطة. اختر من الخريطة أو اكتب عنوانك.');return false;}})();return embedLoading;}
+ window.cngEmbedMap={ready:function(){return !!embedMap;},ensure:ensureEmbedMap,centre:centreEmbed,sync:syncEmbedPin,map:function(){return embedMap;}};
  document.getElementById('coPickMap').onclick=async e=>{mapReturnFocus=e.currentTarget;picker.hidden=false;document.getElementById('coMapClose').focus();mapDraft=valid(selected)?{...selected}:null;document.getElementById('coMapConfirm').disabled=!mapDraft;try{await loadLeaflet();if(picker.hidden)return;if(!map){map=L.map('coMapCanvas',{zoomControl:true});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',updateWhenIdle:true}).addTo(map);map.on('click',ev=>{mapDraft={lat:ev.latlng.lat,lng:((ev.latlng.lng+180)%360+360)%360-180};showPin(mapDraft);document.getElementById('coMapConfirm').disabled=false;});}map.invalidateSize();map.setView(mapDraft?[mapDraft.lat,mapDraft.lng]:[24.7136,46.6753],mapDraft?16:5);if(marker){map.removeLayer(marker);marker=null;}if(mapDraft)showPin(mapDraft);}catch(err){document.getElementById('coMapCaption').textContent=tr('Map could not load. Close and enter your address.','تعذر تحميل الخريطة. أغلقها واكتب عنوانك.');}};
  function showPin(p){if(marker)marker.setLatLng([p.lat,p.lng]);else marker=L.circleMarker([p.lat,p.lng],{radius:9,color:'#783344',weight:3,fillColor:'#fff',fillOpacity:1}).addTo(map);}
- document.getElementById('coMapConfirm').onclick=()=>{if(!valid(mapDraft))return;selected={...mapDraft};locationView();try{cngSaveLocation(selected.lat,selected.lng,address.value.trim(),window.cngHousePhotoUrl||null);}catch(e){}closeMap();};
+ document.getElementById('coMapConfirm').onclick=()=>{if(!valid(mapDraft))return;selected={...mapDraft};locationView();try{centreEmbed(selected.lat,selected.lng,16);}catch(e){}try{cngSaveLocation(selected.lat,selected.lng,address.value.trim(),window.cngHousePhotoUrl||null);}catch(e){}closeMap();};
  /* Share panel removed: checkout opens WhatsApp directly with the full order. */
  function currentOrder(){let o=window.cngLastPlacedOrder;try{o=o||JSON.parse(localStorage.getItem('cng_last_order')||'null')}catch(e){}return o&&String(o.customerDeviceId||'')===String(cngGetCustomerDeviceId())?o:null;}
  function phone(raw){const p=String(raw||'').replace(/[٠-٩]/g,x=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(x))).replace(/\D/g,'');return /^05\d{8}$/.test(p)?'966'+p.slice(1):/^9665\d{8}$/.test(p)?p:'';}
@@ -4431,7 +4445,7 @@ async function cngShortenUrl(u){
  window.cngUpdateWhatsAppConfirmButton=function(){};
  const oldConfirm=document.getElementById('cngWhatsAppConfirmBtn');if(oldConfirm)oldConfirm.remove();
  function language(){
-  const labels={coFulfillmentTitle:tr('How would you like your order?','كيف تحب تستلم طلبك؟'),coPickupLabel:tr('Shop pickup','استلام من المتجر'),coDeliveryLabel:tr('Delivery','توصيل'),coUseGPS:tr('Share my location','مشاركة موقعي'),coPickMap:tr('Choose on map','اختيار من الخريطة'),coClearLocation:tr('Clear pin','مسح الموقع'),coAddressLabel:tr('Address / building / apartment','العنوان / المبنى / الشقة'),coLocationConsent:tr('Confirming shares your delivery location with the shop for your driver.','عند التأكيد يُرسل موقع التوصيل للمتجر ليشاركه مع السائق.'),coDeliveryTerms:tr('Delivery availability and any fee are confirmed by the shop.','المتجر يؤكد توفر التوصيل وأي رسوم قبل التنفيذ.'),coMapTitle:tr('Choose your delivery location','حدد موقع التوصيل'),coMapCaption:tr('Tap the map to place your pin, then confirm.','اضغط على الخريطة لتحديد موقعك ثم أكد.'),coMapConfirm:tr('Confirm this location','تأكيد هذا الموقع'),coCashNoteTitle:tr('Which cash notes will you pay with?','ما فئة النقد التي ستدفع بها؟'),coCashNoteHint:tr('So the shop knows what change to bring.','ليعرف المتجر ما الصرف الذي يحضره.'),coCashNoteExact:tr('Exact amount','المبلغ بالضبط'),checkoutNoteTitle:tr('Order Note','ملاحظة الطلب'),cngPaymentTitle:tr('Payment Method','طريقة الدفع'),cngPayCash:tr('Cash','نقداً'),cngPayCard:tr('Card','بطاقة'),cngInstallCardTitle:tr('Install our app','ثبّت تطبيقنا'),cngInstallCardSub:tr('Add Cup And Go to your home screen','أضف كوب أند جو إلى شاشتك الرئيسية'),cngInstallBtnTxt:tr('Install app','تثبيت التطبيق'),cngInstallBannerTitle:tr('Install Cup And Go','ثبّت كوب أند جو'),cngInstallBannerSub:tr('One tap — order faster from your home screen','بضغطة واحدة — اطلب أسرع من شاشتك الرئيسية'),cngInstallBannerBtnTxt:tr('Install','تثبيت'),cngInstallIosTitle:tr('Install Cup And Go on your iPhone','ثبّت كوب أند جو على آيفونك'),cngInstallIosStep1T:tr('Tap the Share button','اضغط زر المشاركة'),cngInstallIosStep1:tr('In Safari, tap the Share icon (the square with an arrow) at the bottom.','في سفاري، اضغط أيقونة المشاركة (مربع مع سهم) في الأسفل.'),cngInstallIosStep2T:tr('Add to Home Screen','إضافة إلى الشاشة الرئيسية'),cngInstallIosStep2:tr('Scroll down and tap "Add to Home Screen".','مرّر للأسفل واضغط "إضافة إلى الشاشة الرئيسية".'),cngInstallIosStep3T:tr('Tap Add','اضغط "إضافة"'),cngInstallIosStep3:tr('Tap "Add" at the top right — the app appears on your home screen.','اضغط "إضافة" في الأعلى — وسيظهر التطبيق على شاشتك الرئيسية.'),cngInstallIosClose:tr('Got it','حسناً')};Object.entries(labels).forEach(([id,text])=>{const el=document.getElementById(id); if(!el) return; if(id==='coUseGPS'){ el.innerHTML=cngIcon('pin')+' '+text; } else if(id==='coCashNoteTitle'){ el.innerHTML=cngIcon('cash')+' '+text; } else el.textContent=text;});address.placeholder=tr('Street, building, floor, delivery instructions…','الشارع، المبنى، الدور، تعليمات التوصيل…');var __coNote=document.getElementById('checkoutOrderNote');if(__coNote)__coNote.placeholder=tr('e.g. Less ice, no sugar, call when ready...','مثال: ثلج أقل، بدون سكر، اتصل بي عند التجهيز...');locationView();}
+  const labels={coFulfillmentTitle:tr('How would you like your order?','كيف تحب تستلم طلبك؟'),coPickupLabel:tr('Shop pickup','استلام من المتجر'),coDeliveryLabel:tr('Delivery','توصيل'),coUseGPS:tr('Share my location','مشاركة موقعي'),coPickMap:tr('Choose on map','اختيار من الخريطة'),coClearLocation:tr('Clear pin','مسح الموقع'),coAddressLabel:tr('Address / building / apartment','العنوان / المبنى / الشقة'),coLocationConsent:tr('Confirming shares your delivery location with the shop for your driver.','عند التأكيد يُرسل موقع التوصيل للمتجر ليشاركه مع السائق.'),coDeliveryTerms:tr('Delivery availability and any fee are confirmed by the shop.','المتجر يؤكد توفر التوصيل وأي رسوم قبل التنفيذ.'),coMapTitle:tr('Choose your delivery location','حدد موقع التوصيل'),coMapCaption:tr('Tap the map to place your pin, then confirm.','اضغط على الخريطة لتحديد موقعك ثم أكد.'),coMapConfirm:tr('Confirm this location','تأكيد هذا الموقع'),coEmbedMapCaption:tr('Tap the map to set your delivery location','اضغط على الخريطة لتحديد موقع التوصيل'),coCashNoteTitle:tr('Which cash notes will you pay with?','ما فئة النقد التي ستدفع بها؟'),coCashNoteHint:tr('So the shop knows what change to bring.','ليعرف المتجر ما الصرف الذي يحضره.'),coCashNoteExact:tr('Exact amount','المبلغ بالضبط'),checkoutNoteTitle:tr('Order Note','ملاحظة الطلب'),cngPaymentTitle:tr('Payment Method','طريقة الدفع'),cngPayCash:tr('Cash','نقداً'),cngPayCard:tr('Card','بطاقة'),cngInstallCardTitle:tr('Install our app','ثبّت تطبيقنا'),cngInstallCardSub:tr('Add Cup And Go to your home screen','أضف كوب أند جو إلى شاشتك الرئيسية'),cngInstallBtnTxt:tr('Install app','تثبيت التطبيق'),cngInstallBannerTitle:tr('Install Cup And Go','ثبّت كوب أند جو'),cngInstallBannerSub:tr('One tap — order faster from your home screen','بضغطة واحدة — اطلب أسرع من شاشتك الرئيسية'),cngInstallBannerBtnTxt:tr('Install','تثبيت'),cngInstallIosTitle:tr('Install Cup And Go on your iPhone','ثبّت كوب أند جو على آيفونك'),cngInstallIosStep1T:tr('Tap the Share button','اضغط زر المشاركة'),cngInstallIosStep1:tr('In Safari, tap the Share icon (the square with an arrow) at the bottom.','في سفاري، اضغط أيقونة المشاركة (مربع مع سهم) في الأسفل.'),cngInstallIosStep2T:tr('Add to Home Screen','إضافة إلى الشاشة الرئيسية'),cngInstallIosStep2:tr('Scroll down and tap "Add to Home Screen".','مرّر للأسفل واضغط "إضافة إلى الشاشة الرئيسية".'),cngInstallIosStep3T:tr('Tap Add','اضغط "إضافة"'),cngInstallIosStep3:tr('Tap "Add" at the top right — the app appears on your home screen.','اضغط "إضافة" في الأعلى — وسيظهر التطبيق على شاشتك الرئيسية.'),cngInstallIosClose:tr('Got it','حسناً')};Object.entries(labels).forEach(([id,text])=>{const el=document.getElementById(id); if(!el) return; if(id==='coUseGPS'){ el.innerHTML=cngIcon('pin')+' '+text; } else if(id==='coCashNoteTitle'){ el.innerHTML=cngIcon('cash')+' '+text; } else el.textContent=text;});address.placeholder=tr('Street, building, floor, delivery instructions…','الشارع، المبنى، الدور، تعليمات التوصيل…');var __coNote=document.getElementById('checkoutOrderNote');if(__coNote)__coNote.placeholder=tr('e.g. Less ice, no sugar, call when ready...','مثال: ثلج أقل، بدون سكر، اتصل بي عند التجهيز...');locationView();}
  const oldTranslations=applyTranslations;applyTranslations=function(...args){const value=oldTranslations.apply(this,args);language();return value;};
  // Cash-note section: show only when Cash is the chosen payment method.
  document.querySelectorAll('input[name="checkoutPaymentMethod"]').forEach(r=>r.addEventListener('change',()=>{const w=document.getElementById('coCashNoteWrap');if(w)w.hidden=document.querySelector('input[name="checkoutPaymentMethod"]:checked')?.value!=='Cash';}));
@@ -4458,7 +4472,7 @@ async function cngShortenUrl(u){
   const input=document.getElementById('cngHousePhotoInput'),btn=document.getElementById('cngHousePhotoBtn'),prev=document.getElementById('cngHousePhotoPrev'),wrap=document.getElementById('cngHousePhotoPrevWrap'),status=document.getElementById('cngHousePhotoStatus'),camInput=document.getElementById('cngHousePhotoCameraInput'),camBtn=document.getElementById('cngHousePhotoCamBtn');
   const CAM_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;flex:0 0 auto"><path d="M4 8h2.5l1.7-2.5h7.6L17.5 8H20a1.5 1.5 0 0 1 1.5 1.5V18a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18V9.5A1.5 1.5 0 0 1 4 8Z"/><circle cx="12" cy="13.5" r="3.3"/><circle cx="17.4" cy="10.6" r=".6" fill="currentColor" stroke="none"/></svg>';
   const IMG_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;flex:0 0 auto"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M3 17l5-4 4 3 4-3 5 4"/></svg>';
-  function labels(){document.getElementById('cngHousePhotoTitle').textContent=tr('House / door photo (optional)','صورة الباب / المنزل (اختياري)');document.getElementById('cngHousePhotoSub').textContent=tr('So the driver finds your door easily.','ليجد السائق بابك بسهولة.');btn.innerHTML=IMG_SVG+' '+tr('Choose from gallery','اختر من المعرض');camBtn.innerHTML=CAM_SVG+' '+tr('Take a photo','التقط صورة');var _rb=document.getElementById('cngHousePhotoRemove');_rb.textContent='✕';_rb.title=tr('Remove photo','إزالة الصورة');}
+  function labels(){document.getElementById('cngHousePhotoTitle').textContent=tr('House / door photo (optional)','صورة الباب / المنزل (اختياري)');document.getElementById('cngHousePhotoSub').textContent=tr('So the driver finds your door easily.','ليجد السائق بابك بسهولة.');btn.innerHTML=IMG_SVG;camBtn.innerHTML=CAM_SVG;btn.setAttribute('aria-label',tr('Choose from gallery','اختر من المعرض'));camBtn.setAttribute('aria-label',tr('Take a photo','التقط صورة'));var _rb=document.getElementById('cngHousePhotoRemove');_rb.textContent='✕';_rb.title=tr('Remove photo','إزالة الصورة');}
   function optimize(file){
     return new Promise((resolve)=>{
       if(!file||!String(file.type||'').startsWith('image/'))return resolve(file);
@@ -6291,6 +6305,133 @@ html .bottom-nav .nav-item.active:not(#cngNavHome) i{color:#783344!important;}</
   syncInstallUI();
   /* Probe hooks (harmless in production). */
   window.cngPwa={state:function(){return {isIOS:isIOS,isStandalone:isStandalone,bip:!!deferredPrompt,dismissed:dismissedThisLoad};},showBanner:maybeShowBanner,hideBanner:function(){var b=banner();if(b)b.style.display='none';},setBip:function(ev){deferredPrompt=ev;},sync:syncInstallUI};
+})();
+</script>
+<style id="cng-v19j">
+/* ===== Batch 19J =====
+   (1) WHITE-BOX ROOT CAUSE: .nav-item carries backdrop-filter:blur(22px) (line 464,
+   premium v2) and blur(20px) (line 491, polish). On a real GPU phone a transparent
+   button WITH backdrop-filter frosts the light page behind it into a white box.
+   Headless --disable-gpu makes backdrop-filter a visual no-op, which is why every
+   probe measured "transparent" and missed it. cng-v18m + cng-v19f removed
+   background/border/shadow but NEVER the filter — it survived. This late block
+   removes the filter (both prefixes) from the Cart/Profile buttons AND their <i>,
+   and keeps every background transparent including .active. The PILL keeps its
+   own glassy backdrop-filter; only the buttons inside it lose the filter. */
+.bottom-nav .nav-item:not(#cngNavHome),
+.bottom-nav .nav-item:not(#cngNavHome) i,
+.bottom-nav .nav-item:not(#cngNavHome).active,
+.bottom-nav .nav-item:not(#cngNavHome).active i{
+  background:transparent!important;background-image:none!important;border:none!important;
+  box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+/* (6) Sonnet idea 1, safe fragment only: a subtle GOLD DOT under the active icon.
+   The gold capsule background Sonnet suggested is REJECTED — a capsule would
+   recreate exactly the box the user hates. Colour-only active state + dot. */
+.bottom-nav .nav-item:not(#cngNavHome) i{position:relative!important;}
+.bottom-nav .nav-item:not(#cngNavHome).active i::after{
+  content:'';position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+  width:5px;height:5px;border-radius:50%;background:#e8b64c!important;pointer-events:none;
+}
+/* (5) GLASSY maroon header (Sonnet ideas 2+3: gold glow + gold horizon line).
+   Same maroon hues as the live header (#7a1025/#5a0716/#2b0209), now translucent
+   (alpha .86) + blur(18px), so scrolled content shows through blurred. Text/icons
+   stay white; a faint shadow keeps the title readable over moving content. */
+div.header{
+  background:
+    radial-gradient(circle at 85% 0%,rgba(216,180,106,.14),transparent 38%),
+    linear-gradient(180deg,rgba(122,16,37,.86),rgba(90,7,22,.86) 55%,rgba(43,2,9,.86))!important;
+  -webkit-backdrop-filter:blur(18px) saturate(125%)!important;backdrop-filter:blur(18px) saturate(125%)!important;
+  box-shadow:0 18px 42px rgba(54,4,13,.23),inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,225,155,.25)!important;
+}
+div.header::after{content:'';position:absolute;left:7%;right:7%;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,#e8c574,transparent);opacity:.55;pointer-events:none}
+div.header #shopName,div.header .shop-title{text-shadow:0 1px 8px rgba(0,0,0,.28)!important}
+/* (4) "Items for you" marquee (Sonnet idea 4, edge fades). scroll-snap is disabled:
+   snap fights the programmatic scrollLeft loop. Hand-swipe still works. */
+.cng-home-recs-row{scroll-snap-type:none!important;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent)!important;
+  mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent)!important;}
+@media (prefers-reduced-motion:reduce){.cng-home-recs-row{-webkit-mask-image:none!important;mask-image:none!important;}}
+/* (7) Embedded delivery map: small rounded box, maroon/gold accents only. */
+#coEmbedMapWrap{margin:10px 0 4px}
+#coEmbedMap{height:200px!important;width:100%;border-radius:17px;border:1px solid #e8dce0;box-shadow:0 10px 24px rgba(120,51,68,.10);overflow:hidden;background:#f6edef;z-index:0}
+#coEmbedMap .leaflet-container{font-family:inherit}
+.co-embed-map-caption{display:block;margin-top:8px;font-size:11px;line-height:1.6;color:#755963;text-align:start}
+.cng-embed-pin{background:transparent;border:0}
+.cng-embed-pin svg{display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+/* (8) House-photo buttons: icon-only SQUARES, gallery left, camera right. */
+#cngHousePhotoBtn,#cngHousePhotoCamBtn{flex:0 0 74px!important;width:74px!important;height:74px!important;min-height:74px!important;padding:0!important;border-radius:17px!important;gap:0!important;}
+#cngHousePhotoBtn svg,#cngHousePhotoCamBtn svg{width:29px!important;height:29px!important;}
+</style>
+<script id="cng-v19j-marquee">
+/* Batch 19J Task 4 — "Items for you" auto-scroll (marquee).
+   Duplicates the row once for a seamless loop and advances scrollLeft slowly
+   (~0.55px/frame ≈ 33px/s, ~36s per 10-card loop). Pauses on touch/drag and
+   resumes 1.5s after release; pauses while the item detail modal is open and
+   resumes 2.5s after it closes; off entirely under prefers-reduced-motion.
+   Tap still opens the detail modal exactly as before (inline onclick survives
+   cloning); the row stays swipeable by hand. */
+(function(){
+  var row=document.getElementById('cngHomeRecsRow');
+  if(!row) return;
+  var reduced=false; try{reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+  var SPEED=0.55, RESUME_TOUCH=1500, RESUME_MODAL=2500;
+  var paused=false, resumeTimer=null, rafId=null, pos=0, half=0, n0=0, mutating=false;
+  function isRtl(){try{return getComputedStyle(row).direction==='rtl'||document.documentElement.dir==='rtl';}catch(e){return false;}}
+  function measure(){
+    var kids=row.children; if(!kids.length) return false;
+    if(row.dataset.cngMarquee!=='1'){
+      n0=kids.length;
+      mutating=true;
+      var frag=document.createDocumentFragment();
+      for(var i=0;i<n0;i++) frag.appendChild(kids[i].cloneNode(true));
+      row.appendChild(frag);
+      row.dataset.cngMarquee='1';
+      mutating=false;
+    }
+    half=0;
+    for(var j=0;j<n0;j++){ half+=row.children[j].getBoundingClientRect().width+11; }
+    return true;
+  }
+  function tick(){
+    rafId=requestAnimationFrame(tick);
+    if(paused||reduced||document.hidden||!half) return;
+    if(row.offsetParent===null) return;
+    pos+=SPEED; if(pos>=half) pos-=half;
+    try{ row.scrollLeft=isRtl()? -pos : pos; }catch(e){}
+  }
+  function pause(ms){ paused=true; if(resumeTimer){clearTimeout(resumeTimer);resumeTimer=null;} if(ms){ resumeTimer=setTimeout(function(){paused=false;},ms); } }
+  function resumeSoon(ms){ if(resumeTimer)clearTimeout(resumeTimer); resumeTimer=setTimeout(function(){paused=false;},ms); }
+  row.addEventListener('pointerdown',function(){pause(0);});
+  row.addEventListener('touchstart',function(){pause(0);},{passive:true});
+  row.addEventListener('pointerup',function(){resumeSoon(RESUME_TOUCH);});
+  row.addEventListener('pointercancel',function(){resumeSoon(RESUME_TOUCH);});
+  row.addEventListener('pointerleave',function(){resumeSoon(RESUME_TOUCH);});
+  try{
+    if(typeof window.openModal==='function'&&!window.openModal.__cngJ){
+      var o=window.openModal;
+      var w=function(id){var r=o.apply(this,arguments);if(id==='cngProductDetailsModal')pause(0);return r;};
+      w.__cngJ=true; window.openModal=w;
+    }
+    if(typeof window.closeModal==='function'&&!window.closeModal.__cngJ){
+      var c=window.closeModal;
+      var w2=function(id){var r=c.apply(this,arguments);if(id==='cngProductDetailsModal')resumeSoon(RESUME_MODAL);return r;};
+      w2.__cngJ=true; window.closeModal=w2;
+    }
+  }catch(e){}
+  if('MutationObserver' in window){
+    new MutationObserver(function(){
+      if(mutating) return;
+      if(row.dataset.cngMarquee==='1' && row.children.length!==2*n0){ row.dataset.cngMarquee=''; pos=0; }
+      if(row.children.length) measure();
+    }).observe(row,{childList:true});
+  }
+  var tries=0;
+  (function init(){
+    if(measure()){ if(!reduced && rafId===null) rafId=requestAnimationFrame(tick); return; }
+    if(tries++<60) setTimeout(init,500);
+  })();
+  window.cngRecsMarquee={state:function(){return {paused:paused,pos:Math.round(pos*10)/10,half:Math.round(half),n:n0,cards:row.children.length,scrollLeft:row.scrollLeft,reduced:reduced,duplicated:row.dataset.cngMarquee==='1'};},pause:function(){pause(0);},resume:function(){paused=false;}};
 })();
 </script>
 </body>
